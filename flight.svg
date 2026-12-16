@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 360">
+<defs>
+<pattern id="windows" width="11" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="4" fill="#bbded2"/></pattern>
+<pattern id="port" width="12" height="8" patternUnits="userSpaceOnUse"><rect width="5" height="7" rx="2" fill="#13384b"/></pattern>
+<linearGradient id="sea" x2="0" y2="1"><stop stop-color="#55afb6"/><stop offset="1" stop-color="#25869a"/></linearGradient>
+</defs>
+<circle cx="457" cy="182" r="134" fill="#ffbb61"/>
+<path fill="#fff7df" d="M480 77q10-27 41-23 26-42 63-6 28-6 36 21l40 8M43 175q23-30 44-20 23-48 64-21 35-8 47 25l72 16"/>
+<path fill="#8fc4bb" d="M0 320L100 250h33v-32h11v-20h14v52h44v-24h18v-36h24v53h40v-30h35v-23h24v-13h17v48h20v-26h20v-25h25v39h70v-19h36v12h69v-66h60v175Z"/>
+<g fill="#337e89"><path d="M140 310v-51h55v-41h32v56h19v-30h26v-44l14-9 14 9v64h9v-39h30v40h23v-64h10v-40l19-21 16 21v117h24V174h32v107h34v-69h23v61h27v-69h34v54h20V122h40v184Z"/>
+<path d="M464 282V165q23-66 47-5v122Z"/><path fill="url(#windows)" d="M469 282V167q20-62 37-5v120ZM377 170h23v96h-23M605 131h32v130h-32"/></g>
+<g fill="#15465c"><path d="M180 314v-30h34v-28h42v33h46v-12h16v-37l40-14v48h64v-51h28v60h60v-38h16V145l18-23 6-53 5 53 18 23v123h15v-52h48v-28h24v136Z"/>
+<path d="M536 154h28v99h-28M323 246h30v44h-30M592 221h35v47h-35" fill="url(#windows)"/>
+<path d="M423 194l22-12 22 12v92h-44z"/><path d="M431 198h28v68h-28" fill="url(#windows)"/></g>
+<path d="M0 332L660 280v80H0Z" fill="url(#sea)"/>
+<path fill="none" stroke="#b0e0d6" stroke-width="3" d="M124 338h115m88-17h110m-77 10h59m88-24h61m-36 14h128m-436 29h86m175-6h98"/>
+<path d="M-15 292C157 340 105 185 44 238S158 268 236 138" stroke="#346277" stroke-width="2.5" fill="none" stroke-dasharray="7 7"/>
+<g transform="translate(127 129) rotate(-16) scale(.87)">
+<path d="M142 18L73-79h33L255 17" fill="#31647c"/>
+<path d="M10 27L-8-48h23l56 64" fill="#e95e38"/><path d="M7-9l27-12 9 11L10 6" fill="#fff4d6"/>
+<path d="M0 8H314Q363 8 384 39Q388 64 308 64H97Q30 59 0 8" fill="#fffcf0"/>
+<path d="M24 34Q62 47 121 47H381Q367 66 303 66H91Q55 62 24 34" fill="#82b7bc"/>
+<rect x="73" y="24" width="238" height="8" fill="url(#port)"/>
+<path d="M332 16h23l16 12h-40Z" fill="#193950"/>
+<path d="M148 41h110L98 153H54Z" fill="#f7f1dc"/><path d="M54 153l28-33h35l-19 33Z" fill="#e95e38"/>
+<path d="M174 68h71q16 22 0 39h-71q-20-24 0-39" fill="#235973"/><ellipse cx="245" cy="87" rx="9" ry="20" fill="#103047"/>
+<path d="M12 31l-41 29h27l64-29" fill="#346277"/></g>
+</svg>
