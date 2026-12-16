@@ -22,3 +22,80 @@
 @media(prefers-reduced-motion:reduce){.guideFace img,.brand img{transition:none!important;transform:none!important}}
 @media print{body:has(#mapperDialog[open])>:not(#mapperDialog),.mapperActions,.closeMapper{display:none!important}body:has(#mapperDialog[open]){background:white;padding:0}#mapperDialog[open]{display:block;position:static;max-height:none;max-width:none;width:100%;overflow:visible;margin:0;padding:0}#mapperDialog::backdrop{background:white}#mapperSheet input{border:0;padding:0;font-weight:bold}#mapperSheet{break-inside:avoid}}
 body.installedMapper #installMapper{display:none}
+
+/* Keep the embedded lesson within the card, even before YouTube loads. */
+.paper.panel > .screen {
+  position:relative;
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  min-height:0;
+  height:auto;
+  aspect-ratio:16 / 9;
+  margin-inline:auto;
+  border-radius:12px;
+}
+.screen > #ytBox, .screen > iframe {
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100% !important;
+  height:100% !important;
+  min-width:0;
+  min-height:0;
+  max-width:100%;
+  max-height:100%;
+  border:0;
+}
+.paper:has(> .screen) #ytTip {display:block;line-height:1.45}
+.paper:has(> .screen) > .row > small {flex:1;text-align:right}
+.paper:has(> .screen) > .row .chip {min-height:42px;display:inline-flex;align-items:center}
+@media(max-width:540px){
+  main:has(.screen) {padding-inline:10px}
+  .paper.panel:has(> .screen){padding:12px}
+  .paper:has(> .screen) h2 {font-size:clamp(20px,5.8vw,25px);line-height:1.18}
+  .paper:has(> .screen) .row {gap:6px}
+  .paper:has(> .screen) .row .chip {font-size:13px;padding:6px 9px}
+}
+/* On wide screens the lesson can scroll while the video stays in view. */
+@media(orientation:landscape) and (min-width:540px){
+  main:has(.screen) {padding-inline:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));padding-top:12px}
+  .paper.panel:has(> .screen){
+    --player-space:calc(100vh - 32px);
+    --player-space:calc(100dvh - 32px);
+    display:grid;
+    grid-template-columns:minmax(0, 1.75fr) minmax(200px,1fr);
+    grid-template-rows:repeat(8,auto);
+    align-items:start;
+    column-gap:clamp(12px,2vw,26px);
+    padding:clamp(10px,1.5vw,20px);
+    max-width:1150px;
+  }
+  .paper.panel:has(> .screen) > :not(.screen){grid-column:2;max-width:100%;margin-bottom:10px}
+  .paper.panel > .screen{
+    grid-area:1 / 1 / -1 / 2;
+    position:sticky;
+    top:10px;
+    max-width:calc(var(--player-space) * 16 / 9);
+    margin-bottom:0;
+  }
+  .paper:has(> .screen) h2 {font-size:clamp(19px,2.1vw,26px);margin-top:0}
+  .paper:has(> .screen) .row {gap:6px}
+  .paper:has(> .screen) .row .chip {padding:6px 9px;font-size:13px}
+}
+@media(orientation:landscape) and (min-width:540px) and (max-width:1020px){
+  .paper.panel:has(> .screen){
+    --player-space:calc(100vh - 105px);
+    --player-space:calc(100dvh - 105px - env(safe-area-inset-bottom));
+  }
+}
+@media(orientation:landscape) and (max-height:510px) and (min-width:540px){
+  body:has(.screen) header>div {min-height:46px;padding-block:4px}
+  body:has(.screen) header .brand img {width:34px;height:34px}
+  main:has(.screen){padding-top:6px}
+  .paper.panel:has(> .screen){--player-space:calc(100dvh - 150px - env(safe-area-inset-bottom))}
+  .paper:has(> .screen) small{font-size:13px}
+}
+@media(orientation:landscape) and (min-width:540px){
+  .paper.panel:has(> .screen) > #ytTip + .row {grid-row:3}
+}

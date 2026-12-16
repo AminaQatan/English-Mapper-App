@@ -1,5 +1,5 @@
 const files=["account.js", "app.js", "challenges.js", "check.js", "clips/1.mp3", "clips/10.mp3", "clips/11.mp3", "clips/12.mp3", "clips/13.mp3", "clips/14.mp3", "clips/15.mp3", "clips/2.mp3", "clips/3.mp3", "clips/4.mp3", "clips/5.mp3", "clips/6.mp3", "clips/7.mp3", "clips/8.mp3", "clips/9.mp3", "coach.js", "content.js", "course.js", "daily.js", "data.js", "evidence.js", "flight.svg", "index.html", "manifest.webmanifest", "mapper.css", "mapper.js", "placement.js", "solo.js", "student-180.png", "student-192.png", "student-512.png", "studio.js"];
-const version="2397b0a945cb";
+const version="34aec886c7a4";
 const prefix='mapper:'+self.registration.scope+':',key=prefix+version
 self.addEventListener('install',ev=>ev.waitUntil(caches.open(key).then(c=>c.addAll(files))))
 self.addEventListener('activate',ev=>ev.waitUntil((async()=>{
