@@ -1,0 +1,24 @@
+.brand{border:0;padding:0;background:none;color:#123644;letter-spacing:-.7px}
+.brand img,.guideIntro img{border-radius:28%;width:46px;height:46px;transition:transform .25s}
+.brand:hover img,.guideFace:hover img,.guideFace:focus-visible img{transform:perspective(500px) rotateY(-12deg) rotate(-4deg) scale(1.04)}
+.guideFace{background:none!important;border:none!important;padding:0;display:grid;justify-items:center;gap:10px;color:#075f53}
+.guideFace img{border-radius:30%;object-fit:cover;aspect-ratio:1;width:min(100%,290px);box-shadow:0 12px 26px #06494130;transition:transform .3s}
+.guideFace span{font-size:14px;font-weight:700}
+.guideIntro{display:flex;gap:16px;align-items:center;clear:both}
+.guideIntro img{width:88px;height:88px}
+.mapperBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
+.mapperBar button{font-size:14px;padding:8px 14px}
+#mapperDialog{border:0;border-radius:24px;width:min(94vw,620px);max-height:90dvh;padding:clamp(18px,4vw,32px);color:#172e3d}
+#mapperDialog::backdrop{background:#09253899}
+#mapperDialog h2{font-size:clamp(23px,4vw,30px);margin:12px 0}
+.closeMapper{float:right;margin:0 0 6px 6px}
+#mapperSheet small,#mapperSheet h3{color:#086657}
+#mapperSheet table{width:100%;border-collapse:collapse;font-size:15px}
+#mapperSheet th,#mapperSheet td{padding:8px 4px;border-bottom:1px solid #d7e6e3;text-align:left}
+#mapperSheet td{text-align:right;color:#066354;font-weight:bold}
+#mapperSheet input{display:block;width:100%;margin-top:4px}
+.mapperActions{margin-top:18px}
+@media(max-width:720px){.guideFace{order:-1}.guideFace img{width:112px;height:112px}.brand{font-size:clamp(15px,4.7vw,20px)}.brand img{width:34px;height:34px}.mapperBar{margin-top:10px}.mapperBar button{font-size:13px;padding:7px 10px}.welcome{margin-top:12px;padding:19px}.welcome h1{font-size:32px;margin:8px 0}.welcome p{font-size:16px;margin-bottom:14px}}
+@media(prefers-reduced-motion:reduce){.guideFace img,.brand img{transition:none!important;transform:none!important}}
+@media print{body:has(#mapperDialog[open])>:not(#mapperDialog),.mapperActions,.closeMapper{display:none!important}body:has(#mapperDialog[open]){background:white;padding:0}#mapperDialog[open]{display:block;position:static;max-height:none;max-width:none;width:100%;overflow:visible;margin:0;padding:0}#mapperDialog::backdrop{background:white}#mapperSheet input{border:0;padding:0;font-weight:bold}#mapperSheet{break-inside:avoid}}
+body.installedMapper #installMapper{display:none}

@@ -25,12 +25,12 @@ function stepCheck(d,x,i,b){
  let s=x.s,k=slot(i,b),v=d.round?.[k],id=learningItem(d,x),html=''
  if(s<3){
  let [q,key,y,z,why]=drills[s][id].split('|')
- html='<p dir="ltr"><b>'+q+'</b></p>'+(v!=null?'<div class="bubble">'+(v===0?t('Correct','صح'):t('Review','راجع'))+' • <bdi>'+key+'</bdi><p dir="ltr">'+why+'</p></div>':'<div class="row">'+[0,1,2].map(j=>{let a=(j+i+b+weekNo(d)+id)%3;return btn('<bdi>'+[key,y,z][a]+'</bdi>','answerDrill('+i+','+b+','+a+')')}).join('')+'</div>')
+ html='<p dir="ltr"><b>'+q+'</b></p>'+(v!=null?'<div class="bubble">'+(v===0?('Correct'):('Review'))+' • <bdi>'+key+'</bdi><p dir="ltr">'+why+'</p></div>':'<div class="row">'+[0,1,2].map(j=>{let a=(j+i+b+weekNo(d)+id)%3;return btn('<bdi>'+[key,y,z][a]+'</bdi>','answerDrill('+i+','+b+','+a+')')}).join('')+'</div>')
  }else if(s===3){
  let heard=d.dayScores?.[i]?[{clear:d.dayScores[i][b]===0}]:attempts(id).slice(d.startCounts?.[id]||0)
- html=heard.length?(heard.at(-1).clear?t('Completed independently','جاوبت صح من غير مساعدة'):t('Try again without help','حاول تاني من غير مساعدة')):t('Answer the listening exercise above and return here','جاوب على تدريب الاستماع اللي فوق وارجع هنا')
+ html=heard.length?(heard.at(-1).clear?('Completed independently'):('Try again without help')):('Answer the listening exercise above and return here')
  }else{
- html='<p>'+t('After practising • Could you do it without looking at the model?','بعد التدريب قدرت تنفذ المطلوب من غير ما تبص على النموذج؟')+'</p>'+(v!=null?(v===0?t('Independently','بمفردي'):t('Needs practice','محتاج أراجع')):'<div class="row">'+btn(t('Yes','أيوه'),'answerDrill('+i+','+b+',0)')+btn(t('With help','بمساعدة'),'answerDrill('+i+','+b+',1)')+'</div>')
+ html='<p>'+('After practising • Could you do it without looking at the model?')+'</p>'+(v!=null?(v===0?('Independently'):('Needs practice')):'<div class="row">'+btn(('Yes'),'answerDrill('+i+','+b+',0)')+btn(('With help'),'answerDrill('+i+','+b+',1)')+'</div>')
  }
  return html
 }
@@ -53,16 +53,16 @@ function rollWeek(){
  go('weekplan')
 }
 function journeyLog(d){
- return (d?.history||[]).map((w,i)=>`<details class="panel"><summary>${t('Week ','الأسبوع ')}${i+1} • ${aims()[w.goal]}</summary><p>${t('Correct answers and independent self-checks','إجابات صحيحة وتقييم ذاتي للأداء المستقل')}</p>${areas().map((x,k)=>'<p>'+x+' • '+(w.seen[k]?w.hits[k]+' / '+w.seen[k]:t('No data','بدون بيانات'))+'</p>').join('')}${Object.values(w.notes).map(n=>'<p dir="auto">'+e(n)+'</p>').join('')}</details>`).reverse().join('')
+ return (d?.history||[]).map((w,i)=>`<details class="panel"><summary>${('Week ')}${i+1} • ${aims()[w.goal]}</summary><p>${('Correct answers and independent self-checks')}</p>${areas().map((x,k)=>'<p>'+x+' • '+(w.seen[k]?w.hits[k]+' / '+w.seen[k]:('No data'))+'</p>').join('')}${Object.values(w.notes).map(n=>'<p dir="auto">'+e(n)+'</p>').join('')}</details>`).reverse().join('')
 }
 function home(){
  if(fullDone()&&!(currentTest().verify?.length<8))return weekplan()
- return entryCard()+courseCard()+`<section class="panel"><h2>${t('Learn at your pace','اتعلم على راحتك')}</h2><div class="grid">${[t('1 • Find your starting point','١ • اعرف تبدأ منين'),t('2 • Practise two skills a day','٢ • اتدرّب على مهارتين كل يوم'),t('3 • Start a new week based on your results','٣ • ابدأ أسبوع جديد حسب أدائك')].map(x=>'<div class="bubble">'+x+'</div>').join('')}</div><p>${t('Return on this browser to continue.','ارجع من نفس المتصفح عشان تكمل من مكانك')}</p></section><div class="row quick">${btn(t('Listening lab','معمل الاستماع'),"go('listening')")}${btn(t('Travel practice','تدريبات السفر'),"go('travel')")}${btn(t('Library','المكتبة'),"go('catalog')")}</div>`
+ return entryCard()+courseCard()+`<section class="panel"><h2>${('Learn at your pace')}</h2><div class="grid">${[('1 • Find your starting point'),('2 • Practise two skills a day'),('3 • Start a new week based on your results')].map(x=>'<div class="bubble">'+x+'</div>').join('')}</div><p>${('Return on this browser to continue.')}</p></section><div class="row quick">${btn(('Listening lab'),"go('listening')")}${btn(('Travel practice'),"go('travel')")}${btn(('Library'),"go('catalog')")}</div>`
 }
 
 function weekFeedback(d){
  let w=d.history?.at(-1)
  if(!w)return ''
  let k=d.ranking[0]
- return '<div class="panel warm"><h3>'+t('Why this week?','ليه الخطة دي؟')+'</h3><p>'+areas()[k]+' • '+(w.seen[k]?t('Last week you completed independently ','الأسبوع اللي فات أنجزت بشكل مستقل ')+w.hits[k]+' / '+w.seen[k]:t('Based on the diagnostic','بناء على الاختبار'))+'</p><p>'+t('The plan combines your latest checks with your diagnostic. Speaking and writing use your own ratings.','الخطة بتجمع بين نتيجتك الأصلية وآخر أسبوع والكتابة والمحادثة حسب تقييمك لنفسك')+'</p></div>'
+ return '<div class="panel warm"><h3>'+('Why this week?')+'</h3><p>'+areas()[k]+' • '+(w.seen[k]?('Last week you completed independently ')+w.hits[k]+' / '+w.seen[k]:('Based on the diagnostic'))+'</p><p>'+('The plan combines your latest checks with your diagnostic. Speaking and writing use your own ratings.')+'</p></div>'
 }

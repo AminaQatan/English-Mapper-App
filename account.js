@@ -1,6 +1,6 @@
 const hostedMode=false
 let me=null,storeKey=null,activeSync=false,syncMode='local',pushing=false,dirty=false,pushTimer,legacy=false
-const syncLabel=()=>({local:t('On this browser','على الجهاز ده'),saved:t('Synced','تمت المزامنة'),busy:t('Saving','جاري الحفظ'),offline:t('Sync unavailable','المزامنة متوقفة'),conflict:t('Another device has changes','في تحديث من جهاز تاني')})[syncMode]
+const syncLabel=()=>({local:('On this browser'),saved:('Synced'),busy:('Saving'),offline:('Sync unavailable'),conflict:('Another device has changes')})[syncMode]
 function setSync(mode){syncMode=mode;let el=$('#syncStatus');if(el)el.textContent=syncLabel()}
 function cacheProgress(){
  if(!storeKey)return
@@ -56,14 +56,14 @@ async function bootAccount(){
  initStudio();render()
 }
 function account(){
- if(!hostedMode)return '<section class="panel"><h2>'+t('Device storage','الحفظ على الجهاز')+'</h2>'+t('This standalone edition stores progress in this browser only.','النسخة المستقلة بتحفظ التقدم على المتصفح ده بس')+'</section>'
- return `<section class="panel paper stack"><h2>${t('My account','حسابي')}</h2><p>${me?'ChatGPT • '+me.key.slice(0,8):t('Could not load account','تعذر فتح الحساب')}</p><p>${t('Sync saves your plan, answers, writing and notes with this account. Audio recordings and coach chats are excluded.','المزامنة بتحفظ خطتك وإجاباتك وكتاباتك وملاحظاتك على الحساب ده من غير تسجيلات الصوت أو دردشة التدريب')}</p>
- ${!me?btn(t('Reload','إعادة التحميل'),'location.reload()'):!activeSync&&!me.revision?btn(t('Enable sync','فعّل المزامنة'),"activeSync=true;render();save();pushProgress()",'cta'):''}
- ${me&&me.revision?'<details><summary>'+t('Restore account copy','استعادة نسخة الحساب')+'</summary><p>'+t('Replaces this device’s unsynced progress','هيستبدل التقدم المحلي غير المتزامن')+'</p>'+btn(t('Restore','استرجع'),'pullProgress()')+'</details>':''}
- ${activeSync?btn(t('Pause on this device','وقف المزامنة على الجهاز ده'),"if(!pushing){activeSync=false;dirty=false;setSync('local');cacheProgress();render()}"):''}
- ${syncMode==='conflict'?'<p>'+t('Your local copy is preserved. Restore the account copy only if you want to replace it.','نسختك المحلية محفوظة واسترجاع نسخة الحساب هيستبدلها')+'</p>':''}
- ${activeSync&&syncMode==='offline'?btn(t('Retry','حاول تاني'),'pushProgress()'):''}
- ${!activeSync&&me?.revision?'<p>'+t('Restore the current account copy to resume sync','استرجع نسخة الحساب لمواصلة المزامنة')+'</p>':''}
+ if(!hostedMode)return '<section class="panel"><h2>'+('Device storage')+'</h2>'+('This standalone edition stores progress in this browser only.')+'</section>'
+ return `<section class="panel paper stack"><h2>${('My account')}</h2><p>${me?'ChatGPT • '+me.key.slice(0,8):('Could not load account')}</p><p>${('Sync saves your plan, answers, writing and notes with this account. Audio recordings and coach chats are excluded.')}</p>
+ ${!me?btn(('Reload'),'location.reload()'):!activeSync&&!me.revision?btn(('Enable sync'),"activeSync=true;render();save();pushProgress()",'cta'):''}
+ ${me&&me.revision?'<details><summary>'+('Restore account copy')+'</summary><p>'+('Replaces this device’s unsynced progress')+'</p>'+btn(('Restore'),'pullProgress()')+'</details>':''}
+ ${activeSync?btn(('Pause on this device'),"if(!pushing){activeSync=false;dirty=false;setSync('local');cacheProgress();render()}"):''}
+ ${syncMode==='conflict'?'<p>'+('Your local copy is preserved. Restore the account copy only if you want to replace it.')+'</p>':''}
+ ${activeSync&&syncMode==='offline'?btn(('Retry'),'pushProgress()'):''}
+ ${!activeSync&&me?.revision?'<p>'+('Restore the current account copy to resume sync')+'</p>':''}
  </section>`
 }
-function learnerTools(){return '<div class="row quick">'+btn(t('Challenges','تحديات'),"go('challengeList')")+btn(t('Speaking & writing','المحادثة والكتابة'),"go('coach')",'primary')+btn(t('My account','حسابي')+' • <span id="syncStatus">'+syncLabel()+'</span>',"go('account')")+'</div>'}
+function learnerTools(){return '<div class="row quick">'+btn(('Challenges'),"go('challengeList')")+btn(('Speaking & writing'),"go('coach')",'primary')+btn(('My account')+' • <span id="syncStatus">'+syncLabel()+'</span>',"go('account')")+'</div>'}

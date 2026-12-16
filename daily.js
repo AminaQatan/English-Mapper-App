@@ -1,12 +1,12 @@
 const interests=()=>[
- ['Everyday life','الحياة اليومية',[35,36,42,43,6,7,91,93,94,96,97,98]],
- ['Travel','السفر',[2,3,4,9,29,47,90]],
- ['Work','الشغل',[5,14,15,16,17,32,33,34,37,38,39,89]],
- ['Technology & AI','التكنولوجيا والذكاء الاصطناعي',[10,18,19]],
- ['Food','الأكل',[41,48,95,21]],
- ['Learning & exams','الدراسة والامتحانات',[30,31,40,49,11,25,86]],
- ['Sport & health','الرياضة والصحة',[26,21,22]]]
-const focusLabels=()=>[t('Listening','الاستماع'),t('Speaking','المحادثة'),t('Reading','القراءة'),t('Writing','الكتابة'),t('Vocabulary','المفردات'),t('Grammar','القواعد')]
+ ['Everyday life','',[35,36,42,43,6,7,91,93,94,96,97,98]],
+ ['Travel','',[2,3,4,9,29,47,90]],
+ ['Work','',[5,14,15,16,17,32,33,34,37,38,39,89]],
+ ['Technology & AI','',[10,18,19]],
+ ['Food','',[41,48,95,21]],
+ ['Learning & exams','',[30,31,40,49,11,25,86]],
+ ['Sport & health','',[26,21,22]]]
+const focusLabels=()=>[('Listening'),('Speaking'),('Reading'),('Writing'),('Vocabulary'),('Grammar')]
 const dayKey=(n=0)=>{let x=new Date();x.setDate(x.getDate()+n);return [x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-')}
 const todayPlan=()=>state.daily?.date===dayKey()?state.daily:null
 const priority=()=>[5,4,2,0,3,1][currentTest()?.ranking?.[0]]??0
@@ -15,8 +15,8 @@ function pref(){let d=currentTest(),r=fullDone()&&hasEvidence(d)?readEvidence(re
 const levelNames=['A1','A2','B1','B2','C1','C2']
 function setup(){
  let p=pref(),opts=a=>a.map((x,i)=>[i,x])
- return `<section class="panel paper stack"><h2>${t('Make it yours','ظبّط رحلتك')}</h2><p>${t('Start now with your own estimate or take the diagnostic later. Changing settings restarts today’s session only.','ابدأ بتقديرك واعمل التشخيص وقت ما تحب وتعديل الإعدادات بيبدأ جلسة النهارده من الأول')}</p><div class="grid">${field(t('Goal','هدفك'),'dgoal',opts(aims()),p.goal)}${field(t('Practice level','مستوى التدريب'),'dlevel',opts(levelNames),p.level)}${field(t('Focus','أكتر مهارة محتاجها'),'dfocus',opts(focusLabels()),p.focus)}${field(t('Interest','اهتمامك'),'dinterest',opts(interests().map(x=>t(...x))),p.interest)}${field(t('Preferred activity','بتفضل إيه'),'dformat',opts([t('Practice','تطبيق'),t('Video','فيديو'),t('Listening','استماع')]),p.format)}${field(t('Daily minutes','دقايق يوميا'),'dtime',[15,20,30,45,60].map(x=>[x,x]),p.time)}
- <label class="field">${t('Target date • optional','موعد الهدف • اختياري')}<input type="date" min="${dayKey()}" id="duntil" value="${e(p.until)}"></label></div><div class="row">${btn(t('Build today’s session','جهّز جلسة النهارده'),'applyPrefs()','primary')}${btn(t('Back','رجوع'),"go('home')")}</div></section>`
+ return `<section class="panel paper stack"><h2>${('Make it yours')}</h2><p>${('Start now with your own estimate or take the diagnostic later. Changing settings restarts today’s session only.')}</p><div class="grid">${field(('Goal'),'dgoal',opts(aims()),p.goal)}${field(('Practice level'),'dlevel',opts(levelNames),p.level)}${field(('Focus'),'dfocus',opts(focusLabels()),p.focus)}${field(('Interest'),'dinterest',opts(interests().map(x=>t(...x))),p.interest)}${field(('Preferred activity'),'dformat',opts([('Practice'),('Video'),('Listening')]),p.format)}${field(('Daily minutes'),'dtime',[15,20,30,45,60].map(x=>[x,x]),p.time)}
+ <label class="field">${('Target date • optional')}<input type="date" min="${dayKey()}" id="duntil" value="${e(p.until)}"></label></div><div class="row">${btn(('Build today’s session'),'applyPrefs()','primary')}${btn(('Back'),"go('home')")}</div></section>`
 }
 function applyPrefs(){
  let p={};for(let k of ['goal','level','focus','interest','format','time','until'])p[k]=k==='until'?$('#d'+k).value:+$('#d'+k).value
@@ -27,7 +27,7 @@ function suggestions(p=pref()){
  let rank=i=>Math.min(6,...library[i].units.map(x=>Math.abs(levels.indexOf(x.level)-p.level)+(x.skill===['L','S','R','W'][p.focus]?0:1)))
  return [...pool.slice(day%pool.length),...pool.slice(0,day%pool.length)].sort((a,b)=>rank(a)-rank(b))
 }
-const sessionNames=()=>[t('Recall a phrase','استرجع تعبير'),t('Listen for detail','اسمع وركّز'),t('Explore a lesson','درس النهارده'),t('Speak or write','طبّق بنفسك'),t('Check your understanding','اختبر فهمك')]
+const sessionNames=()=>[('Recall a phrase'),('Listen for detail'),('Explore a lesson'),('Speak or write'),('Check your understanding')]
 function makeDaily(){
  let p=pref(),count=Object.keys(state.log||{}).length,idx=p.level*4
  let candidates=challengesPlus.slice(idx,idx+4).map((_,i)=>idx+i)
@@ -49,44 +49,44 @@ function advanceDaily(){
  let d=todayPlan();if(!d||d.step>=5)return
  if(d.step===1&&!attempts(d.clip).slice(d.heard).length)return
  if(d.step===4&&!d.result)return
- if(d.step===3&&!d.spoken&&!/[a-z]{2}/i.test(d.response||'')){$('#need').textContent=t('Write an answer or confirm you spoke','اكتب إجابة أو أكد إنك اتكلمت');return}
+ if(d.step===3&&!d.spoken&&!/[a-z]{2}/i.test(d.response||'')){$('#need').textContent=('Write an answer or confirm you spoke');return}
  if(d.step===3&&d.response)trackWriting(d.response)
  d.step++;markActivity()
  if(d.step===5)(state.log??={})[dayKey()]={target:d.target,minutes:d.minutes.reduce((a,b)=>a+b),correct:!!d.first}
  go('session')
 }
 function timeline(d){
- return sessionNames().map((n,i)=>`<div class="line ${d.step===i?'live':''}"><span class="dot">${i<d.step?icon('check'):i+1}</span><b class="grow">${n}</b><small>${d.minutes[i]} ${t('min','د')}</small></div>`).join('')
+ return sessionNames().map((n,i)=>`<div class="line ${d.step===i?'live':''}"><span class="dot">${i<d.step?icon('check'):i+1}</span><b class="grow">${n}</b><small>${d.minutes[i]} ${('min')}</small></div>`).join('')
 }
 function dashboard(){
  let p=pref(),d=todayPlan()||makeDaily(),done=d.step===5,until=p.until?Math.max(0,Math.round((Date.parse(p.until)-Date.parse(dayKey()))/86400000)):null
- if(!state.personal&&!fullDone()&&!todayPlan()&&!Object.keys(state.log||{}).length)return `<div class="welcome"><div><small>ENGLISHMAP / 01</small><h1>${t('English for your day','إنجليزي ليومك')}</h1><p>${t('Choose what you need to do in English. Start with a short session or check your skills first.','اختار موقف محتاج تستخدم فيه الإنجليزي وابدأ بجلسة قصيرة أو اكتشف مستواك الأول')}</p><div class="row">${btn(t('Set up my day','اختار خطتي'),"go('setup')",'primary')}${btn(currentTest()?t('Resume diagnostic','كمّل الاختبار'):t('Take diagnostic','ابدأ التشخيص'),'beginQuiz()')}</div></div><img src="flight.svg" alt=""></div><div class="row quick">${btn(t('Try 15 minutes','جرّب ١٥ دقيقة'),'startDaily()')}${btn(t('English in a hurry','موقف مستعجل'),"go('urgent')")}${btn(t('Browse course','استكشف المنهج'),"go('learn')")}</div>`
- return `<div class="row between"><h2>${t('Today','النهارده')}</h2>${btn(icon('clock')+p.time+t(' min • Edit',' د • تعديل'),"go('setup')",'chip')}</div><div class="dash"><section class="panel dark stack"><small>${levelNames[p.level]} · ${aims()[p.goal]} · ${focusLabels()[p.focus]}</small><h2>${done?t('Session complete','خلصت جلسة النهارده'):p.level<4?courseTitle(syllabus[d.unit]):challengesPlus[d.target][1]}</h2><p dir="ltr">${challengesPlus[d.target][7]}</p>${bar(d.step,5)}<p>${d.step} / 5 · ${streak()} ${t('day streak','يوم متواصل')}</p>${btn(done?t('See my progress','شوف تقدمي'):d.step?t('Continue session','كمّل الجلسة'):t('Start today’s session','ابدأ جلسة النهارده'),done?"go('progress')":"startDaily()",'cta')}
- ${until!==null?btn(t('Target in ','باقي على الهدف ')+until+t(' days',' يوم'),"go('urgent')",'chip'):''}</section><section class="panel">${timeline(d)}</section></div>
- <div class="row quick">${btn(t('My mistakes','أخطائي')+' · '+openErrors().length,"go('mistakes')")}${btn(t('Reviews due','مراجعات')+' · '+dueUnits().length,"go('reviewDeck')")}${btn(t('English in a hurry','موقف مستعجل'),"go('urgent')")}${fullDone()?btn(t('Weekly plan','خطة الأسبوع'),"go('weekplan')")+btn(t('Report','نتيجة التشخيص'),"go('report')"):btn(t('Diagnostic','التشخيص'),'beginQuiz()')}</div>${suggestionCard(d.video)}`
+ if(!state.personal&&!fullDone()&&!todayPlan()&&!Object.keys(state.log||{}).length)return `<div class="welcome"><div><small>ENGLISH MAPPER APP / 01</small><h1>${('English for your day')}</h1><p>${('Choose what you need to do in English. Start with a short session or check your skills first.')}</p><div class="row">${btn(('Set up my day'),"go('setup')",'primary')}${btn(currentTest()?('Resume diagnostic'):('Take diagnostic'),'beginQuiz()')}</div></div><button class="guideFace" onclick="askMapper()"><img src="student-512.png" alt="Sami holding a map"><span>Ask Sami for a tip</span></button></div><div class="row quick">${btn(('Try 15 minutes'),'startDaily()')}${btn(('English in a hurry'),"go('urgent')")}${btn(('Browse course'),"go('learn')")}</div>`
+ return `<div class="row between"><h2>${('Today')}</h2>${btn(icon('clock')+p.time+(' min • Edit'),"go('setup')",'chip')}</div><div class="dash"><section class="panel dark stack"><small>${levelNames[p.level]} · ${aims()[p.goal]} · ${focusLabels()[p.focus]}</small><h2>${done?('Session complete'):p.level<4?courseTitle(syllabus[d.unit]):challengesPlus[d.target][1]}</h2><p dir="ltr">${challengesPlus[d.target][7]}</p>${bar(d.step,5)}<p>${d.step} / 5 · ${streak()} ${('day streak')}</p>${btn(done?('See my progress'):d.step?('Continue session'):('Start today’s session'),done?"go('progress')":"startDaily()",'cta')}
+ ${until!==null?btn(('Target in ')+until+(' days'),"go('urgent')",'chip'):''}</section><section class="panel">${timeline(d)}</section></div>
+ <div class="row quick">${btn(('My mistakes')+' · '+openErrors().length,"go('mistakes')")}${btn(('Reviews due')+' · '+dueUnits().length,"go('reviewDeck')")}${btn(('English in a hurry'),"go('urgent')")}${fullDone()?btn(('Weekly plan'),"go('weekplan')")+btn(('Report'),"go('report')"):btn(('Diagnostic'),'beginQuiz()')}</div>${suggestionCard(d.video)}`
 }
 function session(){
  let d=todayPlan();if(!d)return dashboard()
- let u=syllabus[d.unit],w=syllabus[d.phrase],q=challengesPlus[d.target],p=pref(),body='',next=btn(t('Continue','التالي'),'advanceDaily()','primary')
+ let u=syllabus[d.unit],w=syllabus[d.phrase],q=challengesPlus[d.target],p=pref(),body='',next=btn(('Continue'),'advanceDaily()','primary')
  if(d.step===0){
  let due=!!courseData(w.i).done&&courseData(w.i).due<=Date.now()
- body=due?phraseField(w,true):'<p class="bubble" dir="ltr">'+w.model+'</p>'+btn(t('Listen','اسمع'),'speak(syllabus['+w.i+'].model)')+btn(t('Save phrase','احفظ التعبير'),'saveWord(syllabus['+w.i+'].key)')+'<p>'+t('Cover the phrase and say the sentence again.','خبّي التعبير وقول الجملة من الذاكرة')+'</p>'
- if(!due&&d.target>=16)body=advancedLesson(d.target)+btn(t('Listen','اسمع'),'speak(extraLessons['+(d.target-16)+'][2])')
+ body=due?phraseField(w,true):'<p class="bubble" dir="ltr">'+w.model+'</p>'+btn(('Listen'),'speak(syllabus['+w.i+'].model)')+btn(('Save phrase'),'saveWord(syllabus['+w.i+'].key)')+'<p>'+('Cover the phrase and say the sentence again.')+'</p>'
+ if(!due&&d.target>=16)body=advancedLesson(d.target)+btn(('Listen'),'speak(extraLessons['+(d.target-16)+'][2])')
  if(due)next=''
  }
  if(d.step===1){
  let heard=attempts(d.clip).slice(d.heard)
- body=btn(icon('L')+clipName(d.clip),'listen('+d.clip+')')+'<p>'+t('Listen and answer then return to this session.','اسمع وجاوب وبعدها ارجع للجلسة')+'</p>'
+ body=btn(icon('L')+clipName(d.clip),'listen('+d.clip+')')+'<p>'+('Listen and answer then return to this session.')+'</p>'
  if(!heard.length)next=''
  }
  if(d.step===2)body=(d.target>=16?advancedLesson(d.target):explainUnit(u))+suggestionCard(d.lessonVideo,d.lessonVideo!==d.video)
- if(d.step===3)body=`<p dir="ltr">${q[7]}</p><textarea dir="ltr" rows="4" maxlength="1600" aria-label="Answer" oninput="state.daily.response=this.value;save()">${e(d.response||'')}</textarea><div class="row"><button id="record" onclick="record()">${t('Record','سجّل وقارن')}</button>${btn(t('Review writing','راجع الكتابة'),"practiceText=state.daily.response||'';lastWriting='';coachMode=1;go('coach')")}</div><div id="sound"></div><label><input type="checkbox" ${d.spoken?'checked':''} onchange="state.daily.spoken=this.checked;save()"> ${t('I answered aloud','جاوبت بصوتي')}</label><p role="alert" id="need"></p>`
+ if(d.step===3)body=`<p dir="ltr">${q[7]}</p><textarea dir="ltr" rows="4" maxlength="1600" aria-label="Answer" oninput="state.daily.response=this.value;save()">${e(d.response||'')}</textarea><div class="row"><button id="record" onclick="record()">${('Record')}</button>${btn(('Review writing'),"practiceText=state.daily.response||'';lastWriting='';coachMode=1;go('coach')")}</div><div id="sound"></div><label><input type="checkbox" ${d.spoken?'checked':''} onchange="state.daily.spoken=this.checked;save()"> ${('I answered aloud')}</label><p role="alert" id="need"></p>`
  if(d.step===4){
- body='<p dir="ltr">'+q[2]+'</p><div class="choices" dir="ltr">'+[0,1,2].map(i=>{let a=(i+d.target+2)%3;return btn(q[3+a],'exitAnswer('+a+')')}).join('')+'</div>'+(d.result!=null?'<div class="bubble">'+(d.result?t('Correct','صح'):t('Try again','جرّب تاني'))+'<p dir="ltr">'+q[6]+'</p></div>':'')
+ body='<p dir="ltr">'+q[2]+'</p><div class="choices" dir="ltr">'+[0,1,2].map(i=>{let a=(i+d.target+2)%3;return btn(q[3+a],'exitAnswer('+a+')')}).join('')+'</div>'+(d.result!=null?'<div class="bubble">'+(d.result?('Correct'):('Try again'))+'<p dir="ltr">'+q[6]+'</p></div>':'')
  if(!d.result)next=''
  }
- if(d.step===5)return `<section class="paper panel stack"><h2>${t('Session complete','أنجزت جلسة النهارده')}</h2><p>${q[1]} · ${d.first?t('Correct on first try','صح من أول مرة'):t('Correct after review','صح بعد المراجعة')}</p>${btn(t('See progress','شوف تقدمك'),"go('progress')",'cta')} ${btn(t('Back home','الرئيسية'),"go('home')")}</section>`
- return `<section class="paper panel stack"><small>${d.step+1} / 5 · ${d.minutes[d.step]} ${t('min','دقائق')}</small>${bar(d.step,5)}<h2>${sessionNames()[d.step]}</h2>${body}<div class="row">${next}${btn(t('Save and exit','احفظ واخرج'),"go('home')",'chip')}</div></section>`
+ if(d.step===5)return `<section class="paper panel stack"><h2>${('Session complete')}</h2><p>${q[1]} · ${d.first?('Correct on first try'):('Correct after review')}</p><button class="primary" onclick="mapperReport()">View student report</button> ${btn(('See progress'),"go('progress')",'cta')} ${btn(('Back home'),"go('home')")}</section>`
+ return `<section class="paper panel stack"><small>${d.step+1} / 5 · ${d.minutes[d.step]} ${('min')}</small>${bar(d.step,5)}<h2>${sessionNames()[d.step]}</h2>${body}<div class="row">${next}${btn(('Save and exit'),"go('home')",'chip')}</div></section>`
 }
 function exitAnswer(a){
  let d=todayPlan();if(!d||d.result)return
@@ -94,278 +94,23 @@ function exitAnswer(a){
  logCheck('challenge',d.target,d.result)
  save();render()
 }
-const translations=['هي تكون','هل عندك','يطبخ الآن','لكن','أنا أستقل الآن','بجوار','ممكن أحصل على','بكام','ممكن حضرتك','بحد أقصى الخميس','هل قلت','لكي','تم تحميلي التكلفة','نتيجة لذلك','براجع من فترة','ومع ذلك']
+const translations=["introduces or describes a woman or girl", "asks about possession or availability", "prepares a meal now", "links contrasting ideas", "describes transport you are using now", "beside", "politely asks for something", "asks about price", "politely requests help", "no later than Thursday", "checks what you heard", "introduces a purpose", "had to pay a particular amount", "introduces a consequence", "describes an ongoing review", "introduces a contrast"]
 const simpleExamples=['She is my friend.','Do you have a pen?','Dad is cooking rice.','It’s cold but sunny.','I am taking a taxi.','Sit next to me.','Could I have some water?','How much is a ticket?','Could you help me?','Send it by Thursday.','What did you say?','Speak slowly so that I can follow.','I was charged twice.','It rained. As a result the match stopped.','I have been reviewing my notes.','It is cheap. However it breaks easily.']
-const tips=['استخدم She is للتعريف بشخص مؤنث','ابدأ السؤال بـ Do وبعدها you وفعل في المصدر','استخدم is والفعل مع ing لوصف حاجة بتحصل دلوقتي','اربط فكرتين متعارضتين باستخدام but','استخدم am مع ing بعد I لو بتتكلم عن فعل مستمر','استخدم next to قبل المكان الملاصق','اطلب حاجة بأدب باستخدام Could I have وبعدها اسم','اسأل عن السعر باستخدام How much','اطلب من حد يعمل حاجة باستخدام Could you وفعل في المصدر','استخدم by مع آخر موعد مسموح للتسليم','استخدم did you say لتأكيد اللي سمعته','استخدم so that قبل جملة بتوضح الغرض','المبني للمجهول هنا بيركز على المبلغ اللي اتخصم منك','قدم النتيجة بعد ما توضح السبب','استخدم have been مع ing لتأكيد استمرار النشاط','قدّم فكرة مخالفة بعد However']
+const tips=["introduces or describes a woman or girl", "asks about possession or availability", "prepares a meal now", "links contrasting ideas", "describes transport you are using now", "beside", "politely asks for something", "asks about price", "politely requests help", "no later than Thursday", "checks what you heard", "introduces a purpose", "had to pay a particular amount", "introduces a consequence", "describes an ongoing review", "introduces a contrast"].map((x,i)=>"Use "+syllabus[i].key+" • "+x)
 function explainUnit(u){
- return `<div class="panel stack"><h3>${courseTitle(u)}</h3><p class="bubble" dir="ltr">${u.model}</p><details><summary>اشرحلي بالعربي</summary><p dir="rtl">${tips[u.i]}</p></details><details><summary>${t('Simpler example','مثال أبسط')}</summary><p dir="ltr">${simpleExamples[u.i]}</p>${btn(icon('play')+t('Listen','اسمع'),'speak(simpleExamples['+u.i+'])','chip')}</details><details><summary>${t('Use it in your life','طبّقها في حياتك')}</summary><p dir="ltr">${u.prompt}</p><p dir="ltr">${u.criteria}</p></details><div class="row">${btn(t('Save expression','احفظ التعبير'),'saveWord(syllabus['+u.i+'].key)','chip')}${btn(t('More practice','تدريب إضافي'),'openChallenge('+u.i+')','chip')}</div></div>`
+ return `<div class="panel stack"><h3>${courseTitle(u)}</h3><p class="bubble" dir="ltr">${u.model}</p><details><summary>How to use it</summary><p dir="ltr">${tips[u.i]}</p></details><details><summary>${('Simpler example')}</summary><p dir="ltr">${simpleExamples[u.i]}</p>${btn(icon('play')+('Listen'),'speak(simpleExamples['+u.i+'])','chip')}</details><details><summary>${('Use it in your life')}</summary><p dir="ltr">${u.prompt}</p><p dir="ltr">${u.criteria}</p></details><div class="row">${btn(('Save expression'),'saveWord(syllabus['+u.i+'].key)','chip')}${btn(('More practice'),'openChallenge('+u.i+')','chip')}</div></div>`
 }
 function saveWord(word){
  let a=state.words??=[];if(!a.includes(word))a.push(word);save()
- let el=$('#toast');if(el){el.textContent=t('Saved to My Words','اتحفظ في كلماتي');setTimeout(()=>el.textContent='',2200)}
+ let el=$('#toast');if(el){el.textContent=('Saved to My Words');setTimeout(()=>el.textContent='',2200)}
 }
-const dictionary={'window seat':'مقعد بجوار الشباك','boarding pass':'بطاقة الصعود','aisle seat':'مقعد على الممر','meal':'وجبة','seat':'مقعد','lounge':'استراحة','gym':'صالة رياضة','mailroom':'غرفة البريد','across from':'مقابل','next to':'بجوار','go that way':'امش في الاتجاه ده','is that':'هل ده','no':'لا','well':'حسنا','could i':'هل يمكنني','can i':'ممكن','how much':'بكام','change':'تغيير','refund':'استرداد المبلغ','deadline':'آخر موعد','ticket':'تذكرة','coffee':'قهوة','would like':'أرغب','bill':'فاتورة','reservation':'حجز','receipt':'إيصال'}
-Object.assign(dictionary,{
- "nice to meet you": "سعيد بلقائك",
- "are you": "هل أنت",
- "across from": "مقابل",
- "next to": "بجوار",
- "behind": "خلف",
- "where is": "أين يوجد",
- "work out": "يتمرّن",
- "window seat": "مقعد بجوار الشباك",
- "aisle seat": "مقعد على الممر",
- "boarding pass": "بطاقة الصعود",
- "meal": "وجبة",
- "seat": "مقعد",
- "could i": "هل يمكنني",
- "can i": "ممكن",
- "overweight": "وزن زائد",
- "repack": "يعيد ترتيب الأمتعة",
- "voucher": "قسيمة",
- "flight": "رحلة طيران",
- "how much": "بكام",
- "tray": "صينية",
- "pockets": "جيوب",
- "under": "تحت",
- "upgrade": "ترقية",
- "could you": "هل يمكنك",
- "purpose": "الغرض",
- "stay": "إقامة",
- "reservation": "حجز",
- "how many": "كم عدد",
- "single": "فردي",
- "double": "مزدوج",
- "booking": "حجز",
- "key": "مفتاح",
- "discount": "خصم",
- "would you": "هل تتكرم",
- "i’d like": "أرغب في",
- "shuttle": "حافلة نقل",
- "wake-up call": "مكالمة إيقاظ",
- "check out": "تسجيل المغادرة",
- "sink": "حوض",
- "complaint": "شكوى",
- "bill": "فاتورة",
- "extras": "إضافات",
- "train": "قطار",
- "ticket": "تذكرة",
- "speaking": "المتحدث معك",
- "new york": "نيويورك",
- "dc": "واشنطن العاصمة",
- "charge": "رسوم",
- "cost": "تكلفة",
- "front desk": "مكتب الاستقبال",
- "drain": "مصرف المياه",
- "card": "بطاقة",
- "message": "رسالة",
- "call you back": "أعاود الاتصال بك",
- "personal": "شخصي",
- "personnel": "الموظفون",
- "changing rooms": "غرف القياس",
- "in stock": "متوفر",
- "trying them on": "تجربتها للقياس",
- "delivery": "توصيل",
- "deliver": "يوصّل",
- "size": "مقاس",
- "refund": "استرداد المبلغ",
- "exchange": "استبدال",
- "directions": "اتجاهات",
- "stairs": "سلالم",
- "right": "يمين",
- "nearest": "الأقرب",
- "nervous": "متوتر",
- "french": "الفرنسية",
- "spanish": "الإسبانية",
- "mistakes": "أخطاء",
- "meetings": "اجتماعات",
- "colleagues": "زملاء",
- "ideas": "أفكار",
- "decisions": "قرارات",
- "agenda": "جدول أعمال",
- "speak up": "اتكلم بصوت أعلى أو شارك برأيك",
- "pointless": "بلا فائدة",
- "help": "مساعدة",
- "spare": "متاح أو إضافي",
- "minutes": "دقائق",
- "busy": "مشغول",
- "stock": "مخزون",
- "would you mind": "هل تمانع",
- "printer": "طابعة",
- "please": "من فضلك",
- "would you be able to": "هل بمقدورك",
- "forty winks": "غفوة قصيرة",
- "shut-eye": "نوم",
- "nap": "قيلولة",
- "sleeping": "النوم",
- "small change": "فكّة أو شيء بسيط",
- "coins": "عملات معدنية",
- "trivial": "تافه",
- "insignificant": "غير مهم",
- "music": "موسيقى",
- "annoying": "مزعج",
- "banging on": "الاسترسال المزعج في الكلام",
- "pan": "مقلاة",
- "schwa": "صوت متحرك ضعيف ə",
- "piece of cake": "حاجة سهلة جدا",
- "cup of tea": "كوب شاي أو شيء تفضّله",
- "promises": "وعود",
- "resolutions": "قرارات شخصية",
- "february": "فبراير",
- "year": "سنة",
- "short-term memory": "ذاكرة قصيرة المدى",
- "mind": "عقل",
- "information": "معلومات",
- "deteriorating": "يتدهور",
- "bed": "سرير",
- "read": "يقرأ",
- "time": "وقت",
- "relax": "يسترخي",
- "star": "طريقة عرض الموقف والمهمة والتصرف والنتيجة",
- "situation": "موقف",
- "task": "مهمة",
- "action": "إجراء",
- "result": "نتيجة",
- "challenging": "صعب ويتطلب مجهود",
- "responsible for": "مسؤول عن",
- "spent": "قضى أو أنفق",
- "i have to": "لازم أعمل",
- "tennis": "تنس",
- "wednesdays": "كل أربعاء",
- "sofa": "أريكة",
- "work": "عمل",
- "evenings": "في المساء",
- "call to action": "دعوة لاتخاذ إجراء",
- "another time": "وقت تاني",
- "how about": "إيه رأيك في",
- "tired": "تعبان",
- "shopping": "تسوّق",
- "feel like": "عندي رغبة في",
- "will": "سوف",
- "client": "عميل",
- "tomorrow": "غدا",
- "team": "فريق",
- "offer": "عرض",
- "hometown": "بلد النشأة",
- "answer": "إجابة",
- "fluently": "بطلاقة",
- "peel": "يقشّر",
- "skin": "قشرة",
- "bananas": "موز",
- "chop": "يفرم",
- "cut": "يقطع",
- "immediate family": "الأسرة المباشرة",
- "extended family": "العائلة الممتدة",
- "cousins": "أبناء العمومة والخؤولة",
- "parents": "الوالدان",
- "conversation": "محادثة",
- "recommendations": "توصيات",
- "ask": "يسأل",
- "travelling": "السفر",
- "have you ever": "هل سبق لك",
- "never": "أبدا",
- "been to": "سبق أن زار",
- "skydiving": "القفز بالمظلة",
- "started": "بدأ",
- "chopped": "مقطّع",
- "vegetables": "خضراوات",
- "process": "عملية",
- "continuous": "مستمر",
- "if i": "لو أنا",
- "if you": "لو أنت",
- "would": "كان سيحدث",
- "sooner": "في وقت أبكر",
- "president": "رئيس",
- "holiday": "عطلة",
- "beach": "شاطئ",
- "activities": "أنشطة",
- "prefer": "يفضّل",
- "vacation": "إجازة",
- "to go": "طلب خارجي",
- "for here": "للأكل هنا",
- "latte": "قهوة بالحليب",
- "large": "كبير",
- "customer": "زبون",
- "topic sentence": "جملة الفكرة الرئيسية",
- "body paragraph": "فقرة من صلب الموضوع",
- "example": "مثال",
- "main idea": "الفكرة الرئيسية",
- "apartment": "شقة",
- "roommate": "زميل السكن",
- "friend": "صديق",
- "pen": "قلم",
- "book": "كتاب",
- "bag": "حقيبة",
- "i have": "عندي",
- "living room": "غرفة المعيشة",
- "bedroom": "غرفة النوم",
- "bathroom": "الحمام",
- "what are you doing": "بتعمل إيه",
- "are you recording": "هل بتسجّل",
- "are you busy": "هل أنت مشغول",
- "sorry": "آسف",
- "cold": "بارد",
- "windy": "عاصف",
- "warm": "دافئ",
- "sunny": "مشمس",
- "forecast": "توقّعات الطقس",
- "coffee shop": "مقهى",
- "near": "بالقرب من",
- "department store": "متجر متعدد الأقسام",
- "aunt": "عمة أو خالة",
- "sister": "أخت",
- "gardening": "العناية بالحديقة",
- "today": "اليوم",
- "listening": "الاستماع",
- "watching": "المشاهدة",
- "formal": "رسمي",
- "suit jacket": "سترة بدلة",
- "match": "يتناسق مع",
- "outfit": "طقم ملابس",
- "curly hair": "شعر مجعّد",
- "straight hair": "شعر مفرود",
- "wearing": "يرتدي",
- "want": "يريد",
- "letters": "حروف",
- "sound": "صوت",
- "listen": "استمع",
- "words": "كلمات",
- "starbucks": "ستاربكس",
- "reduction": "اختزال صوتي",
- "going to": "سوف أو ذاهب إلى",
- "hey": "أهلا",
- "tongue": "لسان",
- "air": "هواء",
- "stop": "توقّف",
- "weather": "طقس",
- "th": "صوت ث أو ذ",
- "stress": "النبر",
- "verb": "فعل",
- "see": "يرى",
- "volume": "شدة الصوت",
- "length": "الطول أو المدة",
- "home": "المنزل",
- "pitch": "درجة الصوت",
- "sentence": "جملة",
- "better": "أفضل",
- "roof": "سقف",
- "flap": "نطق بلمسة سريعة للسان",
- "contact": "تواصل",
- "office": "مكتب",
- "space": "مساحة",
- "month": "شهر",
- "working": "يعمل",
- "gym": "صالة رياضة",
- "gymnasium": "صالة رياضة",
- "hotel": "فندق",
- "floor": "طابق"
-})
+const dictionary={"nice to meet you": "a greeting when first introduced", "are you": "starts a question about someone", "across from": "opposite, on the other side", "next to": "beside", "behind": "at the back of", "where is": "asks about a location", "work out": "exercise", "window seat": "a place beside a window", "aisle seat": "a seat by the walkway", "boarding pass": "the document you show to board a plane", "meal": "food eaten at one time", "seat": "a place to sit", "could i": "a polite way to ask permission", "can i": "asks for permission", "overweight": "heavier than allowed", "repack": "pack again", "voucher": "a document you can exchange for goods or services", "flight": "a journey by plane", "how much": "asks about price or quantity", "tray": "a flat holder for carrying things", "pockets": "small pouches in clothes", "under": "below", "upgrade": "move to a better option", "could you": "a polite request for help", "purpose": "the reason for doing something", "stay": "spend time in a place", "reservation": "an arrangement to hold a place", "how many": "asks for a number", "single": "for one person", "double": "for two people", "booking": "an arrangement made in advance", "key": "opens a lock", "discount": "a lower price", "would you": "introduces a polite request", "i’d like": "a polite way to say I want", "shuttle": "a vehicle making regular short trips", "wake-up call": "a phone call to wake a guest", "check out": "pay and leave a hotel", "sink": "a basin for washing", "complaint": "a statement about a problem", "bill": "a list of charges", "extras": "additional items", "train": "a vehicle on rails", "ticket": "proof that you paid for a journey or event", "speaking": "talking aloud", "new york": "a city and state in the US", "dc": "District of Columbia", "charge": "a fee", "cost": "the price of something", "front desk": "a hotel reception desk", "drain": "an opening for water to flow out", "card": "a small flat item used for payment or identification", "message": "information sent to someone", "call you back": "phone you later", "personal": "private or relating to one person", "personnel": "employees", "changing rooms": "places to try on clothes", "in stock": "available to buy", "trying them on": "checking how clothes fit", "delivery": "bringing goods to a destination", "deliver": "bring something to someone", "size": "how large or small something is", "refund": "money given back", "exchange": "swap for something else", "directions": "instructions for finding a place", "stairs": "steps between floors", "right": "the opposite of left", "nearest": "closest", "nervous": "worried or anxious", "french": "the language of France", "spanish": "a language spoken in Spain and much of Latin America", "mistakes": "errors", "meetings": "gatherings for discussion", "colleagues": "people you work with", "ideas": "thoughts or suggestions", "decisions": "choices made", "agenda": "a list of meeting topics", "speak up": "speak louder or share your view", "pointless": "without a useful purpose", "help": "give support", "spare": "make available", "minutes": "periods of sixty seconds", "busy": "occupied", "stock": "goods available for sale", "would you mind": "a polite request followed by an -ing form", "printer": "a machine that puts text on paper", "please": "makes a request more polite", "would you be able to": "asks politely if someone can help", "forty winks": "a short sleep", "shut-eye": "sleep", "nap": "a brief daytime sleep", "sleeping": "resting with your eyes closed", "small change": "coins of low value", "coins": "metal money", "trivial": "of little importance", "insignificant": "too small to matter much", "music": "sounds arranged in a rhythm or tune", "annoying": "irritating", "banging on": "hitting repeatedly or talking too long", "pan": "a cooking container", "schwa": "the unstressed vowel in the first syllable of about", "piece of cake": "something very easy", "cup of tea": "something you enjoy", "promises": "commitments to do something", "resolutions": "firm decisions to change", "february": "the second month", "year": "twelve months", "short-term memory": "the ability to hold information briefly", "mind": "the part of you that thinks", "information": "facts or details", "deteriorating": "getting worse", "bed": "a place to sleep", "read": "understand written words", "time": "what a clock measures", "relax": "rest and become calm", "star": "a way to structure an interview answer using situation, task, action and result", "situation": "the circumstances", "task": "a piece of work", "action": "what you did", "result": "the outcome", "challenging": "difficult in a way that tests you", "responsible for": "in charge of", "spent": "used time or money", "i have to": "expresses a duty", "tennis": "a racket sport", "wednesdays": "the days after Tuesdays", "sofa": "a long soft seat", "work": "an activity or a job", "evenings": "the later parts of the day", "call to action": "a request to take a specific step", "another time": "on a different occasion", "how about": "introduces a suggestion", "tired": "needing rest", "shopping": "buying goods", "feel like": "want to do something", "will": "marks a prediction or future decision", "client": "a person who uses a service", "tomorrow": "the day after today", "team": "a group working together", "offer": "suggest something you can give or do", "hometown": "the place where you grew up", "answer": "a reply", "fluently": "smoothly and easily", "peel": "remove the outer layer", "skin": "the outer layer", "bananas": "long yellow fruits", "chop": "cut into small pieces", "cut": "divide with a sharp edge", "immediate family": "your closest relatives", "extended family": "relatives beyond your immediate family", "cousins": "children of your aunts or uncles", "parents": "the people who raise you as their child", "conversation": "a talk between people", "recommendations": "suggestions based on experience", "ask": "request information", "travelling": "going from place to place", "have you ever": "asks about a past experience", "never": "at no time", "been to": "visited", "skydiving": "jumping from a plane with a parachute", "started": "began", "chopped": "cut into pieces", "vegetables": "plants grown for food", "process": "a series of steps", "continuous": "continuing over time", "if i": "introduces a condition about yourself", "if you": "introduces a condition about the listener", "would": "marks an imagined result or polite request", "sooner": "earlier", "president": "the head of a country or organisation", "holiday": "time away from work or school", "beach": "land beside the sea", "activities": "things people do", "prefer": "like one thing more than another", "vacation": "a holiday", "to go": "to take away", "for here": "to eat or drink on the premises", "latte": "coffee with steamed milk", "large": "big", "customer": "a person who buys goods or services", "topic sentence": "a sentence introducing the main point of a paragraph", "body paragraph": "a paragraph developing one point", "example": "a specific case that illustrates an idea", "main idea": "the most important point", "apartment": "a home within a larger building", "roommate": "someone who shares your home", "friend": "a person you know and like", "pen": "a writing tool using ink", "book": "pages bound together", "bag": "a container for carrying things", "i have": "expresses possession", "living room": "a room for relaxing", "bedroom": "a room for sleeping", "bathroom": "a room for washing", "what are you doing": "asks about a current activity", "are you recording": "asks if sound or video is being captured", "are you busy": "asks whether you have time", "sorry": "expresses regret", "cold": "low in temperature", "windy": "with a lot of moving air", "warm": "pleasantly hot", "sunny": "with bright sunlight", "forecast": "a prediction of the weather", "coffee shop": "a café", "near": "close to", "department store": "a large shop with different sections", "aunt": "a sibling of a parent or the spouse of an uncle or aunt", "sister": "a female sibling", "gardening": "growing and caring for plants", "today": "the current day", "listening": "paying attention to sound", "watching": "looking at something for a time", "formal": "suitable for an official occasion", "suit jacket": "the top part of a suit", "match": "go well together", "outfit": "clothes worn together", "curly hair": "hair that forms curls", "straight hair": "hair without curls", "wearing": "having clothes on", "want": "wish to have", "letters": "symbols in the alphabet", "sound": "something you hear", "listen": "pay attention to sound", "words": "units of language", "starbucks": "a coffee shop chain", "reduction": "a shorter or weaker spoken form", "going to": "expresses a future plan", "hey": "an informal greeting", "tongue": "the part of the mouth used to shape sounds", "air": "what we breathe", "stop": "end an action or block airflow", "weather": "conditions outside", "th": "the letters for the sounds in think and this", "stress": "emphasis on a syllable or word", "verb": "a word describing an action or state", "see": "notice with your eyes", "volume": "how loud a sound is", "length": "how long something lasts", "home": "where you live", "pitch": "how high or low a sound is", "sentence": "words expressing a complete thought", "better": "of higher quality", "roof": "the top covering of a building", "flap": "a quick tap of the tongue", "contact": "communication or touch", "office": "a place for desk work", "space": "room available", "month": "one of twelve parts of a year", "working": "doing a job", "gym": "a place to exercise", "gymnasium": "a hall for exercise", "hotel": "a place where guests pay to stay", "floor": "a level of a building", "lounge": "a room for waiting or relaxing", "mailroom": "a room where letters are sorted", "no": "a negative answer", "well": "a pause before replying", "change": "make something different", "coffee": "a drink made from roasted beans", "receipt": "proof of payment", "go that way": "move in that direction", "is that": "asks for confirmation", "would like": "want, said politely"}
 function defineWord(w){
  let advanced=extraLessons.find(x=>x[0]===w);if(advanced)return advanced[1];let i=syllabus.findIndex(u=>u.key===w);return i>=0?translations[i]:dictionary[w.toLowerCase()]||''
 }
 function myWords(){
  let a=state.words||[]
- return `<div class="paper stack"><h2>${t('My words','كلماتي')} • ${a.length}</h2>${a.length?a.map((w,i)=>`<div class="panel"><div class="row between"><bdi>${e(w)}</bdi>${btn(icon('L')+t('Listen','اسمع'),'speak(state.words['+i+'])','chip')}</div><details><summary>${t('Check the meaning','راجع المعنى')}</summary><p>${defineWord(w)}</p><input aria-label="Note" dir="auto" placeholder="${t('My example or meaning','اكتب معنى أو مثال')}" maxlength="250" value="${e(state.wordNotes?.[i]||'')}" oninput="(state.wordNotes??={})[${i}]=this.value;save()"></details></div>`).join(''):t('Save an expression from a video or lesson.','احفظ أول تعبير من درس أو فيديو')}${reviewDeck()}</div>`
+ return `<div class="paper stack"><h2>${('My words')} • ${a.length}</h2>${a.length?a.map((w,i)=>`<div class="panel"><div class="row between"><bdi>${e(w)}</bdi>${btn(icon('L')+('Listen'),'speak(state.words['+i+'])','chip')}</div><details><summary>${('Check the meaning')}</summary><p>${defineWord(w)}</p><input aria-label="Note" dir="auto" placeholder="${('My example or meaning')}" maxlength="250" value="${e(state.wordNotes?.[i]||'')}" oninput="(state.wordNotes??={})[${i}]=this.value;save()"></details></div>`).join(''):('Save an expression from a video or lesson.')}${reviewDeck()}</div>`
 }
 let videoNo=0,videoStart=0,videoTask=-1,markedAt=0,yt=null,videoTimer,scriptReady=false
 function playLesson(i,j=-1){
@@ -374,9 +119,9 @@ function playLesson(i,j=-1){
 }
 function suggestionCard(i,related=false){
  let r=library[i]
- return `<section class="panel stack"><small>${related?t('Related video','فيديو مرتبط بالدرس'):t('For your interests','من اهتماماتك')} · ${r.channel}</small><h3 dir="auto">${e(r.title)}</h3><div class="row">${btn(icon('play')+t('Watch & practise','شاهد واتدرّب'),'playLesson('+i+')','primary')}${btn(t('More choices','اختيارات أكتر'),"go('picks')",'chip')}</div></section>`
+ return `<section class="panel stack"><small>${related?('Related video'):('For your interests')} · ${r.channel}</small><h3 dir="auto">${e(r.title)}</h3><div class="row">${btn(icon('play')+('Watch & practise'),'playLesson('+i+')','primary')}${btn(('More choices'),"go('picks')",'chip')}</div></section>`
 }
-function picks(){return '<div class="paper stack">'+btn(t('Edit interests','عدّل اهتماماتك'),"go('setup')")+suggestions().map(suggestionCard).join('')+'</div>'}
+function picks(){return '<div class="paper stack">'+btn(('Edit interests'),"go('setup')")+suggestions().map(suggestionCard).join('')+'</div>'}
 function mountVideo(){
  if(page!=='videoPage'||!window.YT?.Player)return
  yt=new YT.Player('ytBox',{videoId:library[videoNo].id,playerVars:{start:videoStart,cc_load_policy:1,playsinline:1,origin:location.origin},events:{onReady:()=>{
@@ -385,7 +130,7 @@ function mountVideo(){
  if(page!=='videoPage'||!yt?.getCurrentTime)return
  if(yt.getCurrentTime()>=videoStart+40&&!$('#watchPrompt').open&&!$('#watchPrompt').dataset.shown){$('#watchPrompt').dataset.shown='1';yt.pauseVideo();$('#watchPrompt').open=true}
  },750)
- },onError:()=>{if(page==='videoPage')$('#ytTip').textContent=t('Open the source below to watch this video.','افتح الرابط الأصلي تحت لمشاهدة الفيديو')}}})
+ },onError:()=>{if(page==='videoPage')$('#ytTip').textContent=('Open the source below to watch this video.')}}})
 }
 function startPlayer(){
  if(page!=='videoPage')return
@@ -395,16 +140,16 @@ function startPlayer(){
 }
 function videoPage(){
  let r=library[videoNo],u=r.units[videoTask]
- return `<section class="paper panel stack"><div class="row between">${btn(t('Library','المكتبة'),"go('catalog')",'chip')}<small>${r.channel}</small></div><h2 dir="auto">${e(r.title)}</h2><div class="screen"><div id="ytBox"></div></div><small id="ytTip">${t('Captions depend on the publisher. If embedding is blocked use YouTube.','الترجمة حسب المتاح عند الناشر ولو التشغيل متعذر استخدم يوتيوب')}</small>
- <div class="row"><a class="chip" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${r.id}&t=${videoStart}s">YouTube ↗</a>${btn(t('Mark start','حدّد البداية'),"if(yt?.getCurrentTime){markedAt=yt.getCurrentTime();$('#stamp').textContent=Math.floor(markedAt)+'s'}",'chip')}<span id="stamp">${videoStart}s</span>${btn(t('Replay','أعد الجزء'),"if(yt?.seekTo){yt.seekTo(markedAt,true);yt.playVideo()}",'chip')}</div>
- <details id="watchPrompt"><summary>${t('Pause and respond','وقفة للتطبيق')}</summary><p>${u?t(u.prompt,u.task):t('Summarise the main idea in one sentence and note one useful phrase.','لخّص الفكرة في جملة واختار تعبير مفيد')}</p>${draft('film'+videoNo)}${u?'<details><summary>'+t('Self-check','راجع ردك')+'</summary><p>'+e(u.criteria)+'</p></details>':''}</details>
+ return `<section class="paper panel stack"><div class="row between">${btn(('Library'),"go('catalog')",'chip')}<small>${r.channel}</small></div><h2 dir="auto">${e(r.title)}</h2><div class="screen"><div id="ytBox"></div></div><small id="ytTip">${('Captions depend on the publisher. If embedding is blocked use YouTube.')}</small>
+ <div class="row"><a class="chip" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${r.id}&t=${videoStart}s">YouTube ↗</a>${btn(('Mark start'),"if(yt?.getCurrentTime){markedAt=yt.getCurrentTime();$('#stamp').textContent=Math.floor(markedAt)+'s'}",'chip')}<span id="stamp">${videoStart}s</span>${btn(('Replay'),"if(yt?.seekTo){yt.seekTo(markedAt,true);yt.playVideo()}",'chip')}</div>
+ <details id="watchPrompt"><summary>${('Pause and respond')}</summary><p>${u?(u.prompt):('Summarise the main idea in one sentence and note one useful phrase.')}</p>${draft('film'+videoNo)}${u?'<details><summary>'+('Self-check')+'</summary><p>'+e(u.criteria)+'</p></details>':''}</details>
  <div class="row">${(u?.terms||[]).map((w,j)=>btn(e(w),'chooseTerm('+j+')','chip')).join('')}</div><div id="termBox"></div>
- ${r.units.map((x,j)=>btn(label(x)+' · '+(x.time==='-'?t('Full video','فيديو كامل'):x.time),'playLesson('+videoNo+','+j+')','chip')).join('')}
- ${btn(t('Shadowing studio','ترديد مع تسجيل أصلي'),"go('shadow')")}</section>`
+ ${r.units.map((x,j)=>btn(label(x)+' · '+(x.time==='-'?('Full video'):x.time),'playLesson('+videoNo+','+j+')','chip')).join('')}
+ ${btn(('Shadowing studio'),"go('shadow')")}</section>`
 }
 function chooseTerm(j){
  let w=library[videoNo].units[videoTask].terms[j]
- $('#termBox').innerHTML='<div class="bubble">'+e(w)+' • '+(defineWord(w)||t('Add your own meaning in My Words','ضيف المعنى بنفسك في كلماتي'))+' '+btn(t('Save','احفظ'),'saveWord(library[videoNo].units[videoTask].terms['+j+'])','chip')+'</div>'
+ $('#termBox').innerHTML='<div class="bubble">'+e(w)+' • '+(defineWord(w)||('Add your own meaning in My Words'))+' '+btn(('Save'),'saveWord(library[videoNo].units[videoTask].terms['+j+'])','chip')+'</div>'
 }
 const cues=[
  [0,[[0,3.45,'Anna! Is that A N A?','is that']]],
@@ -419,25 +164,25 @@ function cueTick(a){
  cues[shadowNo][1].forEach(([s,end],j)=>$('#cue'+j).classList.toggle('live',a.currentTime>=s&&a.currentTime<end))
 }
 function shadow(){
- let [j,lines]=cues[shadowNo];return `<div class="paper panel stack"><h2>${t('Listen and repeat','اسمع وردد')}</h2><small>VOA Learning English • ${t('Approximate audio timings','توقيت تقريبي للتسجيل')}</small><div class="row">${cues.map(([i],n)=>btn(clipName(i),'shadowNo='+n+';stopCue=Infinity;go(\'shadow\')',shadowNo===n?'primary':'chip')).join('')}</div>
+ let [j,lines]=cues[shadowNo];return `<div class="paper panel stack"><h2>${('Listen and repeat')}</h2><small>VOA Learning English • ${('Approximate audio timings')}</small><div class="row">${cues.map(([i],n)=>btn(clipName(i),'shadowNo='+n+';stopCue=Infinity;go(\'shadow\')',shadowNo===n?'primary':'chip')).join('')}</div>
  <audio controls id="original" src="${clips[j].file}" ontimeupdate="cueTick(this)"></audio>
  ${lines.map(([a,b,line,w],i)=>`<section class="line" id="cue${i}">${btn(icon('play')+line,'cuePlay('+i+')','chip')}<span>${defineWord(w)}</span>${btn('+ '+w,'saveWord(cues[shadowNo][1]['+i+'][3])','chip')}</section>`).join('')}
- <button id="record" onclick="record()">${t('Record your version','سجّل صوتك وقارن')}</button><div id="sound"></div><a href="${clips[j].source}" target="_blank" rel="noopener">VOA ↗</a></div>`
+ <button id="record" onclick="record()">${('Record your version')}</button><div id="sound"></div><a href="${clips[j].source}" target="_blank" rel="noopener">VOA ↗</a></div>`
 }
 function navBar(){
  let section=['progress','report','account'].includes(page)?4:page==='myWords'?3:['practiceHub','ear','listening','practice','coach','challengeList','transfer','mistakes','shadow','repair','reviewDeck'].includes(page)?2:['home','session','setup','urgent'].includes(page)?0:1
- return [['home','map','Home','الرئيسية'],['learn','R','Learn','تعلّم'],['practiceHub','play','Practice','تدرّب'],['myWords','W','Words','كلماتي'],['progress','chart','Progress','تقدمي']].map(([p,k,a,b],i)=>btn(icon(k)+t(a,b),"go('"+p+"')",section===i?'on':'')).join('')
+ return [['home','map','Home',''],['learn','R','Learn',''],['practiceHub','play','Practice',''],['myWords','W','Words',''],['progress','chart','Progress','']].map(([p,k,a,b],i)=>btn(icon(k)+(a),"go('"+p+"')",section===i?'on':'')).join('')
 }
 function returnTools(){
  let d=todayPlan(),a=[]
- if(d&&d.step<5&&!['home','session'].includes(page))a.push(btn(t('Resume today','كمّل الجلسة'),"go('session')",'chip'))
- if(page==='mission'&&state.urgent)a.push(btn(t('My quick plan','الخطة السريعة'),"go('urgent')",'chip'))
- if(['courseLesson','practice','ear','repair','transfer'].includes(page)&&state.errmap)a.push(btn(t('My mistakes','أخطائي'),"go('mistakes')",'chip'))
+ if(d&&d.step<5&&!['home','session'].includes(page))a.push(btn(('Resume today'),"go('session')",'chip'))
+ if(page==='mission'&&state.urgent)a.push(btn(('My quick plan'),"go('urgent')",'chip'))
+ if(['courseLesson','practice','ear','repair','transfer'].includes(page)&&state.errmap)a.push(btn(('My mistakes'),"go('mistakes')",'chip'))
  return a.length?'<div class="row quick">'+a.join('')+'</div>':''
 }
-function menuLinks(a){return '<div class="grid">'+a.map(([p,en,ar,k])=>btn(icon(k||'arrow')+'<span class="grow">'+t(en,ar)+'</span>',"go('"+p+"')",'lesson')).join('')+'</div>'}
-function learn(){return '<h2>'+t('Learn','تعلّم')+'</h2>'+menuLinks([['picks','My interests','اهتماماتي','play'],['catalog','Video library','الفيديوهات','play'],['mapview','Skill map','خريطة المهارات','map'],['search','Find a travel activity','ابحث في مواقف السفر','search'],['travel','Travel paths','مسارات السفر'],['setup','My preferences','اختياراتي']])+courseCard()+entryCard()}
-function practiceHub(){return '<h2>'+t('Practice','تدرّب')+'</h2>'+menuLinks([['mistakes','Fix my mistakes','صلّح أخطائي'],['urgent','English in a hurry','موقف مستعجل'],['listening','Listening lab','معمل الاستماع','L'],['shadow','Listen and repeat','اسمع وردد','L'],['challengeList','Real-life challenges','تحديات حياتية','S'],['coach','Speaking & writing','محادثة وكتابة','W'],['reviewDeck','Phrase review','راجع التعبيرات','R']])}
+function menuLinks(a){return '<div class="grid">'+a.map(([p,en,ar,k])=>btn(icon(k||'arrow')+'<span class="grow">'+(en)+'</span>',"go('"+p+"')",'lesson')).join('')+'</div>'}
+function learn(){return '<h2>'+('Learn')+'</h2>'+menuLinks([['picks','My interests','','play'],['catalog','Video library','','play'],['mapview','Skill map','','map'],['search','Find a travel activity','','search'],['travel','Travel paths',''],['setup','My preferences','']])+courseCard()+entryCard()}
+function practiceHub(){return '<h2>'+('Practice')+'</h2>'+menuLinks([['mistakes','Fix my mistakes',''],['urgent','English in a hurry',''],['listening','Listening lab','','L'],['shadow','Listen and repeat','','L'],['challengeList','Real-life challenges','','S'],['coach','Speaking & writing','','W'],['reviewDeck','Phrase review','','R']])}
 function logCheck(kind,id,ok){
  markActivity()
  let key=kind+id,m=state.errmap??={}
@@ -468,40 +213,40 @@ function fixErr(i){
 }
 function repair(){
  let a=drillRow(repairId)
- return '<section class="panel paper stack" dir="ltr"><h2>'+a[0]+'</h2>'+[1,2,3].map(i=>{let k=(i+repairId)%3+1;return btn(a[k],'repairScore('+k+')')}).join('')+(repairAnswer?'<p>'+a[1]+' • '+a[4]+'</p>'+btn(t('Back to mistakes','ارجع لأخطائي'),"go('mistakes')"):'')+'</section>'
+ return '<section class="panel paper stack" dir="ltr"><h2>'+a[0]+'</h2>'+[1,2,3].map(i=>{let k=(i+repairId)%3+1;return btn(a[k],'repairScore('+k+')')}).join('')+(repairAnswer?'<p>'+a[1]+' • '+a[4]+'</p>'+btn(('Back to mistakes'),"go('mistakes')"):'')+'</section>'
 }
 function repairScore(k){if(repairAnswer)return;repairAnswer=k;logCheck('drill',repairId,k===1);save();render()}
 function mistakes(){
  let a=openErrors(),n=Object.values(state.errmap||{}).filter(x=>x.fixed).length
- return '<section class="paper stack"><h2>'+t('Fix my mistakes','صلّح أخطائي')+' • '+a.length+'</h2><p>'+t('Resolved','اتصححت')+' '+n+' · '+t('Listening requires a correct answer at normal speed without hints.','في الاستماع جاوب صح بالسرعة العادية من غير مساعدة')+'</p>'+(a.length?a.map((x,i)=>'<div class="panel"><small>'+x.date+' • '+t('Misses','محاولات محتاجة مراجعة')+' '+x.count+'</small><h3 dir="auto">'+e(errorTitle(x))+'</h3>'+btn(t('Try again','اتدرّب تاني'),'fixErr('+i+')','primary')+'</div>').join(''):btn(t('Try a new situation','جرّب موقف جديد'),"go('challengeList')"))+'</section>'
+ return '<section class="paper stack"><h2>'+('Fix my mistakes')+' • '+a.length+'</h2><p>'+('Resolved')+' '+n+' · '+('Listening requires a correct answer at normal speed without hints.')+'</p>'+(a.length?a.map((x,i)=>'<div class="panel"><small>'+x.date+' • '+('Misses')+' '+x.count+'</small><h3 dir="auto">'+e(errorTitle(x))+'</h3>'+btn(('Try again'),'fixErr('+i+')','primary')+'</div>').join(''):btn(('Try a new situation'),"go('challengeList')"))+'</section>'
 }
 const scenarios=[
- [/مقابل|انترفيو|إنترفيو|interview/i,'Interview','مقابلة شغل','D33 D34 D44 D39',13],
- [/مطار|طيران|سفر|رحل|airport|flight|travel/i,'Airport','المطار','P1 P2 P3 P5 R3',6],
- [/فندق|حجز|hotel/i,'Hotel','الفندق','H1 H2 H3 H4 H5',12],
- [/اجتماع|شغل|meeting|work/i,'Meeting','اجتماع','D15 D16 D17 D37',9],
- [/ايلتس|آيلتس|أيلتس|ielts|امتحان|exam/i,'Exam speaking','محادثة للامتحان','D40 D44 D46 D49',15]]
+ [/interview/i,'Interview','','D33 D34 D44 D39',13],
+ [/airport|flight|travel/i,'Airport','','P1 P2 P3 P5 R3',6],
+ [/hotel/i,'Hotel','','H1 H2 H3 H4 H5',12],
+ [/meeting|work/i,'Meeting','','D15 D16 D17 D37',9],
+ [/ielts|exam/i,'Exam speaking','','D40 D44 D46 D49',15]]
 function quickPlan(k){
  let s=$('#situation').value.trim(),days=+$('#deadline').value
  if(k==null)k=scenarios.findIndex(a=>a[0].test(s))
- if(k<0){$('#quickError').textContent=t('Choose the closest topic below','اختار أقرب موقف من الاختيارات');return}
- if(/tomorrow|بكر|بكره|غدا/i.test(s))days=1
- else if(/week|أسبوع|اسبوع/i.test(s))days=7
- else if(/٣|3|تلات|ثلاث/i.test(s))days=3
+ if(k<0){$('#quickError').textContent=('Choose the closest topic below');return}
+ if(/tomorrow/i.test(s))days=1
+ else if(/week/i.test(s))days=7
+ else if(/3/i.test(s))days=3
  state.urgent={k,days,date:dayKey(),done:{}};go('urgent')
 }
 function urgent(){
  let p=pref(),u=state.urgent,days=u?.days||Math.max(1,Math.min(7,Math.round((Date.parse(p.until)-Date.parse(dayKey()))/86400000)||1))
- let html='<section class="paper stack"><h2>'+t('English in a hurry','موقف مستعجل')+'</h2><input id="situation" dir="auto" aria-label="Situation" placeholder="'+t('I have an interview tomorrow','عندي مقابلة شغل بكرة')+'">'+field(t('Days available','الأيام المتاحة'),'deadline',Array.from({length:7},(_,i)=>[i+1,i+1]),days)+btn(t('Make a quick plan','جهّز خطة سريعة'),'quickPlan()','primary')+'<div role="alert" id="quickError"></div><div class="row">'+scenarios.map((a,i)=>btn(t(a[1],a[2]),'quickPlan('+i+')','chip')).join('')+'</div>'
+ let html='<section class="paper stack"><h2>'+('English in a hurry')+'</h2><input id="situation" dir="auto" aria-label="Situation" placeholder="'+('I have an interview tomorrow')+'">'+field(('Days available'),'deadline',Array.from({length:7},(_,i)=>[i+1,i+1]),days)+btn(('Make a quick plan'),'quickPlan()','primary')+'<div role="alert" id="quickError"></div><div class="row">'+scenarios.map((a,i)=>btn((a[1]),'quickPlan('+i+')','chip')).join('')+'</div>'
  if(u){
  let [,en,ar,ids,i]=scenarios[u.k],a=ids.split(' '),n=Math.min(a.length,Math.max(1,Math.floor(p.time/10))),total=u.days*n
- html+='<h3>'+t(en,ar)+' • '+p.time+t(' min/day',' دقيقة يوميا')+'</h3>'+bar(Object.values(u.done).filter(Boolean).length,total)
+ html+='<h3>'+(en)+' • '+p.time+(' min/day')+'</h3>'+bar(Object.values(u.done).filter(Boolean).length,total)
  for(let d=0;d<u.days;d++){
- html+='<section class="panel stack"><b>'+t('Day ','يوم ')+(d+1)+' • '+new Date(Date.parse(u.date)+d*86400000).toISOString().slice(0,10)+'</b>'
- for(let j=0;j<n;j++){let k=d*n+j;html+=taskButton(by(a[k%a.length]))+'<label><input type="checkbox" '+(u.done[k]?'checked':'')+' onchange="state.urgent.done['+k+']=this.checked;if(this.checked)markActivity();save();render()"> '+(k>=a.length?t('Repeated from memory','كررت من الذاكرة'):t('I practised','اتدرّبت'))+'</label>'}
+ html+='<section class="panel stack"><b>'+('Day ')+(d+1)+' • '+new Date(Date.parse(u.date)+d*86400000).toISOString().slice(0,10)+'</b>'
+ for(let j=0;j<n;j++){let k=d*n+j;html+=taskButton(by(a[k%a.length]))+'<label><input type="checkbox" '+(u.done[k]?'checked':'')+' onchange="state.urgent.done['+k+']=this.checked;if(this.checked)markActivity();save();render()"> '+(k>=a.length?('Repeated from memory'):('I practised'))+'</label>'}
  html+='</section>'
  }
- html+=btn(t('Final challenge','التحدي الأخير'),'retest('+i+')')
+ html+=btn(('Final challenge'),'retest('+i+')')
  }
  return html+'</section>'
 }
@@ -510,7 +255,7 @@ function insights(){
  let keys=Object.keys(state.active||{}).sort(),best=0,n=0,prev=-1
  for(let k of keys){let now=Date.parse(k);n=now-prev===86400000?n+1:1;prev=now;best=Math.max(best,n)}
  let dt=new Date();dt.setDate(1);dt.setMonth(dt.getMonth()+monthOffset)
- let month=dt.toLocaleDateString(t('en','ar-EG'),{month:'long',year:'numeric'}),days=[],count=0
+ let month=dt.toLocaleDateString(('en'),{month:'long',year:'numeric'}),days=[],count=0
  while(dt.getDate()===days.length+1){
  let k=[dt.getFullYear(),String(dt.getMonth()+1).padStart(2,'0'),String(dt.getDate()).padStart(2,'0')].join('-'),ok=state.active?.[k]
  if(ok)count++
@@ -518,22 +263,22 @@ function insights(){
  }
  let week=Array.from({length:7},(_,i)=>dayKey(-i)).filter(k=>state.active?.[k]).length,g=state.weekGoal||4,completed=Object.keys(state.log||{}).length
  let results=Object.entries(state.proofs||{}).filter(([,a])=>a.pass).sort((a,b)=>b[1].date.localeCompare(a[1].date))
- let evidence=results.map(([i,a])=>'<section><small>'+a.date+' • '+(a.first?t('First try','من أول مرة'):t('After retry','بعد المحاولة'))+'</small><h3 dir="ltr">'+challengesPlus[i][1]+'</h3><p dir="ltr">'+challengesPlus[i][2]+'</p>'+btn(t('Retest','اختبر نفسك تاني'),'retest('+i+')','chip')+'</section>').join('')
- let work=syllabus.filter(u=>courseData(u.i).done).map(u=>'<details><summary>'+courseTitle(u)+' • '+(courseData(u.i).doneAt||'')+'</summary><p dir="ltr">'+e(courseData(u.i).draft||'')+'</p>'+btn(t('Try the challenge','جرّب التحدي'),'retest('+u.i+')')+'</details>').join('')
- return '<h2>'+t('My activity','نشاطي')+'</h2><div class="dash"><section class="panel stack"><h3>'+t('Streak','أيام متتالية')+' '+streak()+' • '+t('Best','أفضل رقم')+' '+best+'</h3>'+t('Last 7 days','آخر ٧ أيام')+' '+week+' / '+g+bar(Math.min(week,g),g)+'<label>'+t('Goal in days','هدفي بالأيام')+' <select onchange="state.weekGoal=+this.value;save();render()">'+options([1,2,3,4,5,6,7].map(i=>[i,i]),g)+'</select></label><b>'+t('Sessions completed','جلسات مكتملة')+' '+completed+'</b>'+(completed?t('✓ First session','✓ أول جلسة'):'')+(week>=g?t(' ✓ Goal met',' ✓ حققت هدفك'):'')+(best>=7?t(' ✓ Seven in a row',' ✓ أسبوع متواصل'):'')+'</section><section class="panel"><div class="row between">'+btn(t('Earlier','السابق'),'monthOffset--;render()','chip')+month+(monthOffset?btn(t('Later','التالي'),'monthOffset++;render()','chip'):'')+'</div><div class="dates">'+days.join('')+'</div>'+count+t(' active days',' يوم نشاط')+'</section></div><section class="panel stack"><h2>'+t('What can I do now?','دلوقتي أقدر أعمل إيه؟')+'</h2><b>'+t('I chose an appropriate response','اخترت رد مناسب')+'</b>'+evidence+btn(t('Check another situation','اختبر موقف تاني'),"go('challengeList')")+(work?'<b>'+t('My self-reviewed tasks','مهام راجعتها بنفسي')+'</b>'+work:'')+'</section>'
+ let evidence=results.map(([i,a])=>'<section><small>'+a.date+' • '+(a.first?('First try'):('After retry'))+'</small><h3 dir="ltr">'+challengesPlus[i][1]+'</h3><p dir="ltr">'+challengesPlus[i][2]+'</p>'+btn(('Retest'),'retest('+i+')','chip')+'</section>').join('')
+ let work=syllabus.filter(u=>courseData(u.i).done).map(u=>'<details><summary>'+courseTitle(u)+' • '+(courseData(u.i).doneAt||'')+'</summary><p dir="ltr">'+e(courseData(u.i).draft||'')+'</p>'+btn(('Try the challenge'),'retest('+u.i+')')+'</details>').join('')
+ return '<h2>'+('My activity')+'</h2><div class="dash"><section class="panel stack"><h3>'+('Streak')+' '+streak()+' • '+('Best')+' '+best+'</h3>'+('Last 7 days')+' '+week+' / '+g+bar(Math.min(week,g),g)+'<label>'+('Goal in days')+' <select onchange="state.weekGoal=+this.value;save();render()">'+options([1,2,3,4,5,6,7].map(i=>[i,i]),g)+'</select></label><b>'+('Sessions completed')+' '+completed+'</b>'+(completed?('✓ First session'):'')+(week>=g?(' ✓ Goal met'):'')+(best>=7?(' ✓ Seven in a row'):'')+'</section><section class="panel"><div class="row between">'+btn(('Earlier'),'monthOffset--;render()','chip')+month+(monthOffset?btn(('Later'),'monthOffset++;render()','chip'):'')+'</div><div class="dates">'+days.join('')+'</div>'+count+(' active days')+'</section></div><section class="panel stack"><h2>'+('What can I do now?')+'</h2><b>'+('I chose an appropriate response')+'</b>'+evidence+btn(('Check another situation'),"go('challengeList')")+(work?'<b>'+('My self-reviewed tasks')+'</b>'+work:'')+'</section>'
 }
 const extraLessons=[
- ['may have','ربما حدث','The change may have improved attendance.','استخدم may have وبعدها التصريف الثالث للتعبير عن احتمال في الماضي'],
- ['Could we revisit','هل ممكن نراجع','Could we revisit the shipping costs?','اقترح مراجعة مشتركة وحدد النقطة اللي محتاجة تتغير'],
- ['whereas','في حين أن','Members praised the service whereas former members reported delays.','قارن بين مجموعتين مع توضيح مصدر كل رأي'],
- ['has yet to','لم يحدث حتى الآن','Recruitment has yet to start.','التأخير ممكن يفهم منه تحفظ على الموعد المقترح'],
- ['despite','بالرغم من','Despite the praise the process excluded several groups.','ابحث عن التناقض بين المدح الظاهري والواقع'],
- ['does not establish','لا يثبت','This sample does not establish a trend.','فرّق بين غياب الدليل وإثبات العكس'],
- ['Granted','صحيح أن','Granted the figures are old. They still provide useful context.','اعترف بجزء من الحجة قبل مناقشة الاستنتاج'],
- ['might benefit from','قد يستفيد من','The draft might benefit from another review.','الطلب المهذب ممكن يعبّر عن تحفظ قوي حسب السياق']]
+ ['may have','possibly happened','The change may have improved attendance.','Use may have with a past participle to express uncertainty about a past event.'],
+ ['Could we revisit','could we discuss again','Could we revisit the shipping costs?','Name the point you would like to discuss again.'],
+ ['whereas','in contrast','Members praised the service whereas former members reported delays.','Compare two groups and identify the source of each view.'],
+ ['has yet to','has still not happened','Recruitment has yet to start.','Use yet to emphasise a delay.'],
+ ['despite','even with','Despite the praise the process excluded several groups.','Follow despite with a noun or an -ing form.'],
+ ['does not establish','does not prove','This sample does not establish a trend.','Explain what the evidence allows you to conclude.'],
+ ['Granted','I accept this point','Granted the figures are old. They still provide useful context.','Acknowledge a point before questioning the conclusion.'],
+ ['might benefit from','could improve with','The draft might benefit from another review.','Suggest a change politely and explain its benefit.']]
 function advancedLesson(i){
  let [key,meaning,model,note]=extraLessons[i-16],q=challengesPlus[i]
- return '<section class="stack"><h3>'+q[1]+'</h3><p dir="ltr" class="bubble">'+model+'</p><details><summary>اشرحلي بالعربي</summary>'+note+'</details><p dir="ltr">'+q[7]+'</p>'+btn('+ '+key,'saveWord(extraLessons['+(i-16)+'][0])')+'</section>'
+ return '<section class="stack"><h3>'+q[1]+'</h3><p dir="ltr" class="bubble">'+model+'</p><details><summary>How to use it</summary>'+note+'</details><p dir="ltr">'+q[7]+'</p>'+btn('+ '+key,'saveWord(extraLessons['+(i-16)+'][0])')+'</section>'
 }
 const writeChecks=[
  ['I ___ with the decision.','agree','am agree','am agreeing with'],
