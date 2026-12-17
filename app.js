@@ -1,11 +1,12 @@
-const $=q=>document.querySelector(q),main=$('main'),head=$('header'),demo=!!window.SAMPLE,esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),pic=window.PIC||'student-512.png',audio=i=>window.SOUNDS?.[i]||'audio/'+i+'.mp3'
+const pages=location.hostname.endsWith('.github.io')||location.pathname.startsWith('/English-Mapper-App/');
+const $=q=>document.querySelector(q),main=$('main'),head=$('header'),demo=pages||!!window.SAMPLE,esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),pic=window.PIC||'student-512.png',audio=i=>window.SOUNDS?.[i]||(pages?'':'audio/')+i+'.mp3'
 let poll,me,info,U=[],S={},store={},roster=[],actions=[],rec,stream,url,timer,quiz,install,idx,lesson,draft='',spoken=false,turn=0
 const levels=[1,2,3],labels=['Everyday English','Workshop English','Academic English'],colors=['#6044b4','#087569','#9b4818'],pales=['#eee9ff','#ddf5ed','#ffedd9']
 const tag=x=>'<span class="tag">'+x+'</span>',btn=(x,f,c='')=>'<button type="button" class="'+c+'" data-do="'+(actions.push(f)-1)+'">'+x+'</button>',primary=(x,f)=>btn(x,f,'primary'),bar=(a,b)=>'<div class="bar"><i style="width:'+100*a/b+'%"></i></div>',card=x=>'<section class="card">'+x+'</section>',box=(x,c='')=>'<div class="box '+c+'">'+x+'</div>',row=x=>'<div class="row">'+x+'</div>',pill=x=>'<span class="pill">'+x+'</span>',brand='<div class="brand"><img alt="" src="'+pic+'">English Mapper App</div>',img='<img src="'+pic+'" alt="Sami, your learning guide">',field=(x,id,type='text',v='')=>'<label>'+x+'<input type="'+type+'" id="'+id+'" value="'+esc(v)+'"></label>'
 function say(x){clearTimeout(timer);$('#notice').textContent=x;timer=setTimeout(()=>$('#notice').textContent='',4800)}
 function stop(){if(rec?.state==='recording')rec.stop();stream?.getTracks().forEach(t=>t.stop());stream=null;if(url)URL.revokeObjectURL(url);url=null;window.speechSynthesis?.cancel()}
 function page(x,small=false,nav=true){
- clearInterval(poll);stop();turn++;head.innerHTML=brand+'<nav>'+(demo?pill('Preview'):'')+(install?btn('Install',async()=>{await install.prompt();install=null}):'')+(me&&nav?(me.teacher?btn('My class',teacher):S.place?btn('My path',home)+btn('Report',()=>report(me)):btn('Start',start))+btn('Profile',profile)+btn('Sign out',logout):'')+'</nav>'
+ clearInterval(poll);stop();turn++;head.innerHTML=brand+'<nav>'+(demo?pill(pages?'On device':'Preview'):'')+(install?btn('Install',async()=>{await install.prompt();install=null}):'')+(me&&nav?(me.teacher?btn('My class',teacher):S.place?btn('My path',home)+btn('Report',()=>report(me)):btn('Start',start))+btn('Profile',profile)+btn(pages?'Exit':'Sign out',logout):'')+'</nav>'
  main.className=small?'center':'';main.innerHTML=x;const keep=new Set([...document.querySelectorAll('[data-do]')].map(b=>+b.dataset.do));for(let k in actions)if(!keep.has(+k))delete actions[k];window.scrollTo(0,0)
 }
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-do]');if(!b||b.disabled)return;const f=actions[+b.dataset.do];b.disabled=true;try{await f()}catch(e){say(e.message)}finally{b.disabled=false}})
@@ -17,14 +18,14 @@ async function api(path,body){
  if(!r.ok||j.error)throw Error(j.error||'Request failed. Please try again.')
  return j
 }
-function persist(){try{localStorage.setItem('mapperPreview',JSON.stringify(store))}catch{}}
+function persist(){try{localStorage.setItem((pages?'mapperStudy:'+location.pathname.replace(/index[.]html$/,''):'mapperPreview'),JSON.stringify(store))}catch{say('Browser storage unavailable. Print your report before leaving.')}}
 async function change(path,b){
  if(!demo){let r=await api(path,b);me=r.me;S=me.state;return r.out}
  let out
  if(path==='level')S.level=b.level
  if(path==='profile'){me.name=b.name;me.group=b.group}
  if(path==='step')S['steps'+b.id]=Math.max(S['steps'+b.id]||0,b.j+1)
- if(path==='submit'){out=engine(SAMPLE).submit(S,String(b.id),b);if(out.pass&&String(b.id).startsWith('final')&&!me.certs.some(c=>c.level===S.level))me.certs.push({name:me.name,level:S.level,code:'PREVIEW',issued:new Date().toISOString()})}
+ if(path==='submit'){out=engine(SAMPLE).submit(S,String(b.id),b);if(out.pass&&String(b.id).startsWith('final')&&!me.certs.some(c=>c.level===S.level))me.certs.push({name:me.name,level:S.level,code:pages?'Personal study':'PREVIEW',issued:new Date().toISOString()})}
  me.updated=new Date().toISOString();persist();return out
 }
 function demoLogin(role){
@@ -32,6 +33,17 @@ function demoLogin(role){
  S=me.state;persist();start()
 }
 function login(reg=false){
+ if(pages){
+ const u=store.student
+ const beginLocal=()=>{
+ let name=$('#nickname').value.trim()||'Learner'
+ if(!store.student)store.student={name,teacher:false,email:'Personal practice',state:{},certs:[],group:'On this device'}
+ else store.student.name=name
+ demoLogin('student')
+ }
+ return page('<div class="split start"><section class="hero login">'+tag('Vocational English · Oman')+'<h1>What will you say today?</h1>'+img+'<p>Start with a short placement test. Choose your level and practise with Sami.</p>'+row(['3 levels','15 units','75 lessons'].map(pill).join(''))+'</section>'+card(tag('Independent study')+'<h2>'+(u?'Welcome back':'Start your learning path')+'</h2>'+field('Nickname (optional)','nickname','text',u?.name||'')+primary(u?'Continue learning':'Start learning',beginLocal)+'<p class="pad">Progress stays in this browser. You can print your report and share it with your teacher.</p><small>Use a nickname on a shared device. This version has no account sign-in, teacher sync or verified certificates.</small>'+(u?'<div class="pad">'+btn('Clear local progress',()=>{if(confirm('Delete all practice progress on this browser?')){store={};persist();login()}})+'</div>':''))+'</div>')
+ }
+
  const welcome='<section class="hero login">'+tag('Vocational English · Oman')+'<h1>What will you say today?</h1>'+img+'<p>Meet Sami, your study guide. Practise a real situation, record your response and see how far you have come.</p>'+row(['3 levels','15 units','75 lessons'].map(pill).join(''))+'</section>'
  let auth=demo?'<h2>Explore the course</h2><p>Try the full learning path on this device. Use fictional details only.</p><div class="choices">'+primary('Start as a student',()=>demoLogin('student'))+btn('Preview teacher dashboard',()=>demoLogin('teacher'))+btn('Reset preview',()=>{if(confirm('Clear preview progress?')){store={};persist();login()}})+'</div><p class="pad">Preview only. No college connection or verified certificates.</p>':
  '<h2>'+(reg?'Create your account':'Welcome back')+'</h2>'+(info.oid?'<a class="primary" href="/api/auth/start">College Microsoft sign-in (optional)</a><p class="pad">First visit? Your profile is created after college sign-in.</p>':'')+(info.mail?'<p>Use any email address you can access.</p>'+field('Email address','email','email')+(reg?btn('Send verification code',async()=>{await api('auth/code',{email:$('#email').value});say('Check your inbox or spam folder for the verification code.')})+field('Verification code','code')+field('Full name','name'):'')+field('App password','password','password')+'<p><small>Use a separate app password of at least 12 characters. Do not reuse your email password.</small></p>'+row(primary(reg?'Register':'Sign in',async()=>{await api('auth/'+(reg?'register':'login'),Object.fromEntries([...main.querySelectorAll('input')].map(t=>[t.id,t.value])));await boot()})+btn(reg?'Back to sign in':'Create account',()=>login(!reg))):'')+(info.dev?row(...[btn('Student',()=>testIn('student'))+btn('Teacher',()=>testIn('teacher'))]):'')
@@ -40,7 +52,8 @@ function login(reg=false){
 async function testIn(role){await api('auth/test',{email:role+'@example.test'});await boot()}
 async function logout(){if(!demo)await api('logout',{});me=null;S={};roster=[];actions=[];draft='';login()}
 async function boot(){
- if(demo){U=SAMPLE.units;try{store=JSON.parse(localStorage.getItem('mapperPreview')||'{}')}catch{}return login()}
+ if(pages){const res=await fetch('./course.json');if(!res.ok)throw Error('The course file is missing.');window.SAMPLE=await res.json()}
+ if(demo){U=SAMPLE.units;try{store=JSON.parse(localStorage.getItem((pages?'mapperStudy:'+location.pathname.replace(/index[.]html$/,''):'mapperPreview'))||'{}')}catch{}return login()}
  const code=new URLSearchParams(location.search).get('verify')
  if(code){const c=await api('verify/'+encodeURIComponent(code));return page(card(c?tag('Verified record')+'<h2>'+esc(c.name)+'</h2>English Mapper App · Level '+c.level+' · '+c.issued.slice(0,10)+'<p>Course completion · '+esc(c.code)+'</p>':'No matching certificate.'),true,false)}
  info=await api('me');me=info.me;if(!me)return login()
@@ -96,7 +109,7 @@ async function record(){
 }
 function studio(){
  const u=U[idx]
- page(row(btn('‹ Lessons',()=>unit(idx))+pill(u.title))+'<div class="split pad">'+card(tag('01 · Listening')+'<h2>Listen for details</h2><p>Listen once for the main idea. Play it again and note two details.</p><audio controls src="'+audio(idx)+'"></audio><details><summary>Check the transcript</summary><p>'+esc(u.audio)+'</p></details>'+btn('Related video',()=>media(u))+'<div id="media"></div>')+card(tag('02 · Speaking & writing')+'<h2>Make it yours</h2><p>'+esc(u.project)+'</p>'+(idx===14?figures():'')+'<div id="record">'+btn('Record your voice',record)+'</div><div id="playback"></div><p><small>Up to 90 seconds. Audio stays on this device. Save it before leaving. If a microphone is unavailable, practise aloud.</small></p><label><input type="checkbox" id="spoken" '+(spoken?'checked':'')+'>I practised aloud and checked my clarity.</label><label>Write your response<textarea id="draft" maxlength="1500" placeholder="At least five words. Use fictional details.">'+esc(draft)+'</textarea></label><p><small>Your written response is included in the teacher report. Speaking is self-reported.</small></p>'+primary('Start unit quiz',()=>{draft=$('#draft').value;spoken=$('#spoken').checked;if(!spoken||draft.trim().split(/\s+/).length<5)return say('Complete the speaking check and write at least five words.');begin(idx)}))+'</div>')
+ page(row(btn('‹ Lessons',()=>unit(idx))+pill(u.title))+'<div class="split pad">'+card(tag('01 · Listening')+'<h2>Listen for details</h2><p>Listen once for the main idea. Play it again and note two details.</p><audio controls src="'+audio(idx)+'"></audio><details><summary>Check the transcript</summary><p>'+esc(u.audio)+'</p></details>'+btn('Related video',()=>media(u))+'<div id="media"></div>')+card(tag('02 · Speaking & writing')+'<h2>Make it yours</h2><p>'+esc(u.project)+'</p>'+(idx===14?figures():'')+'<div id="record">'+btn('Record your voice',record)+'</div><div id="playback"></div><p><small>Up to 90 seconds. Audio stays on this device. Save it before leaving. If a microphone is unavailable, practise aloud.</small></p><label><input type="checkbox" id="spoken" '+(spoken?'checked':'')+'>I practised aloud and checked my clarity.</label><label>Write your response<textarea id="draft" maxlength="1500" placeholder="At least five words. Use fictional details.">'+esc(draft)+'</textarea></label><p><small>Your written response appears in your progress report. Speaking is self-reported.</small></p>'+primary('Start unit quiz',()=>{draft=$('#draft').value;spoken=$('#spoken').checked;if(!spoken||draft.trim().split(/\s+/).length<5)return say('Complete the speaking check and write at least five words.');begin(idx)}))+'</div>')
 }
 async function begin(id){
  const questions=demo?engine(SAMPLE).set(String(id)).map(x=>({q:x[0],options:options(x),skill:x[4],audio:x[5]})):await api('quiz/'+id)
@@ -135,7 +148,7 @@ function csv(){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/^\s*([=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.download='English-Mapper-Class.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 function certificate(c){
- page('<div class="certificate">'+tag('English Mapper App · Vocational English')+'<div class="seal">✦</div><h1>Certificate of Completion</h1><p>'+(demo||info?.dev?'SAMPLE · For demonstration only':'This certifies that')+'</p><h2>'+esc(c.name)+'</h2><p>successfully completed the English Mapper learning path</p><h3>Level '+c.level+' · '+labels[c.level-1]+'</h3><p>'+list(c.level).length+' units · '+list(c.level).length*5+' lessons · Final quiz passed</p><p>Issued '+c.issued.slice(0,10)+'</p><small>Certificate ID · '+c.code+'</small>'+(!demo&&!info.dev?'<small>Verify at '+esc(location.origin)+'/?verify='+c.code+'</small>':'')+'<p><small>App-issued training record. This is not an institutional qualification or an official language proficiency score.</small></p></div><div class="pad noPrint">'+row(primary('Print / Save PDF',()=>window.print())+btn('Back',start))+'</div>',true)
+ page('<div class="certificate">'+tag('English Mapper App · Vocational English')+'<div class="seal">✦</div><h1>Certificate of Completion</h1><p>'+(demo||info?.dev?'Independent practice · Unverified':'This certifies that')+'</p><h2>'+esc(c.name)+'</h2><p>successfully completed the English Mapper learning path</p><h3>Level '+c.level+' · '+labels[c.level-1]+'</h3><p>'+list(c.level).length+' units · '+list(c.level).length*5+' lessons · Final quiz passed</p><p>Issued '+c.issued.slice(0,10)+'</p><small>Record · '+c.code+'</small>'+(!demo&&!info.dev?'<small>Verify at '+esc(location.origin)+'/?verify='+c.code+'</small>':'')+'<p><small>App-issued training record. This is not an institutional qualification or an official language proficiency score.</small></p></div><div class="pad noPrint">'+row(primary('Print / Save PDF',()=>window.print())+btn('Back',start))+'</div>',true)
 }
-if(!demo&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
-boot().catch(e=>{main.textContent='Connection needed. Please reopen the app online. '+e.message})
+if((pages||!demo)&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+boot().catch(e=>{main.textContent=pages?'Unable to load course.json. Please reload the page.':'Connection needed. Please reopen the app online. '+e.message})
